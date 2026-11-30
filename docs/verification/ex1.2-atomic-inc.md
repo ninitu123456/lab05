@@ -1,6 +1,7 @@
 # Exercise 1.2 — Express 5 & Mongoose 8 Atomic $inc Verification
 
-**Stack:** Node 22 · Express 5.3 · Mongoose 8.24 · MongoDB Community (local)
+**Stack:** Node 22+ · Express 5.3 · Mongoose 8.24 · MongoDB Community (local, replica set `rs0`)
+**Re-run:** `npm run verify:evidence` ([`scripts/verify/evidence.mjs`](../../scripts/verify/evidence.mjs)) — real app in headless Microsoft Edge (H.264) via Playwright 1.65.1. Last run: 2026-11-30, all checks PASS.
 
 ## Contract checklist (Slides 13 & 25)
 | Requirement | Implementation | Result |
@@ -27,19 +28,23 @@
 |-------|--------|
 | HTTP 200 | 100/100 |
 | Distinct returned values | 100/100 |
-| Contiguous 1..100 | ✅ |
-| Final `endorsements` | **100** |
-| Elapsed | <...> ms |
+| Contiguous before+1..before+100 (523..622) | ✅ |
+| Final `endorsements` | **622** = 522 + 100 |
+| Elapsed | 151 ms |
 
-![Stress test](./ex1.2-stress.png)
+![Stress test](../../evidence/ex1.2-stress.png)
 
 ## Legacy vs atomic (race demo, 100 concurrent increments)
 | Strategy | Final | Lost updates |
 |----------|-------|--------------|
-| `findById → +1 → save()` (legacy) | <...>/100 | <...> |
+| `findById → +1 → save()` (legacy) | 1/100 | 99 |
 | `$inc` (S3T standard) | 100/100 | 0 |
 
 **Why:** read-modify-write lets concurrent requests read the same value and overwrite each other.
 `$inc` executes inside MongoDB as a single atomic single-document operation.
 
-![Compass](./ex1.2-compass.png)
+The Compass UI is not automated: the report reads the same data with the MongoDB driver — the reel document
+(`endorsements: 622`, BSON `double`), 0 non-numeric counters, 0 legacy `likes` fields, indexes, plus the
+captured `npm run race-demo` output.
+
+![Compass-equivalent DB report](../../evidence/ex1.2-compass.png)

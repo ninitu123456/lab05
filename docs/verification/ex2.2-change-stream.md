@@ -13,8 +13,16 @@
 | Firebase ID token guard | `verifyFirebaseToken` → 401 on missing/invalid/expired | ✅ |
 
 ## Evidence
-- Insert from Compass (no API) appears live in the UI → `ex2.2-change-stream.png`
-- Two browsers (Google user + guest) receive the same message → `ex2.2-e2e.png`
+**Re-run:** `npm run verify:evidence` ([`scripts/verify/evidence.mjs`](../../scripts/verify/evidence.mjs)) — real app in headless Microsoft Edge (H.264) via Playwright 1.65.1. Last run: 2026-11-30, all checks PASS.
 
-![Change stream](./ex2.2-change-stream.png)
-![End-to-end](./ex2.2-e2e.png)
+| Check | Measured | Result |
+|-------|----------|--------|
+| Raw `insertOne` through the MongoDB driver (Compass-equivalent, no API) appears in the UI | after 235 ms | ✅ PASS |
+| Browser A POST with `Bearer <Firebase ID token>` | 201 | ✅ PASS |
+| Same message rendered in browser A and browser B | 247 ms / 247 ms | ✅ PASS |
+| POST without token / with forged token | 401 / 401 | ✅ PASS |
+
+Both browsers sign in with "Continue as guest" (two different anonymous users); the Google popup is not automated.
+
+![Change stream](../../evidence/ex2.2-change-stream.png)
+![End-to-end](../../evidence/ex2.2-e2e.png)

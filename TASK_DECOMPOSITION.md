@@ -58,7 +58,7 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 | 2 | `endorseReel()` + `REEL_ENDORSED` | Server count is source of truth; out-of-order responses never lower the count | ✅ |
 | 3 | `EndorseButton` | Wired to `PATCH /api/v2/reels/:id/endorse`; rapid clicks allowed; pending + error states; 44px target | ✅ |
 | 4 | Verification | Rapid scroll auto-pause; N clicks → +N in DB; UI matches DB after parallel stress | ✅ |
-**Sprint 2 result:** ✅ Done — 3 commits. Evidence: `docs/verification/sprint2-*.png`
+**Sprint 2 result:** ✅ Done — 3 commits. Verification: `docs/verification/sprint2-endorse.md` (images in `evidence/`)
 
 
 ## Exercise 2.1 — Leak-Free WebSocket & Firebase v10+
