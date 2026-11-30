@@ -50,3 +50,10 @@ export function toAuthUser(user) {
     isAnonymous: user.isAnonymous,
   };
 }
+
+/** Fresh Firebase ID token for Bearer auth (SDK refreshes it automatically when near expiry) */
+export async function getCurrentIdToken() {
+  const user = auth?.currentUser;
+  if (!user) throw new Error('Not signed in');
+  return user.getIdToken();
+}

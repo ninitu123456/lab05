@@ -1,4 +1,4 @@
-// Pure reducer — Lab 5 Exercises 0.1, 0.2, 1.1, Sprint 2 & 2.1
+// Pure reducer — Lab 5 Exercises 0.1, 0.2, 1.1, Sprint 2, 2.1 & 2.2
 // Rules: no fetch, no DOM, no localStorage, no mutation. Same input → same output.
 
 export const ActionTypes = Object.freeze({
@@ -24,6 +24,8 @@ export const ActionTypes = Object.freeze({
   CHAT_SET_ROOM: 'chat/roomSet',
   CHAT_CONNECTION_CHANGED: 'chat/connectionChanged',
   APPEND_MESSAGE: 'chat/messageAppended',
+  // Exercise 2.2
+  CHAT_HISTORY_LOADED: 'chat/historyLoaded',
 });
 
 export const THEMES = Object.freeze(['dark', 'light']);
@@ -139,6 +141,20 @@ export function appReducer(state, action) {
       if (msg.roomId && msg.roomId !== state.chatRoomId) return state; // late frame from old room
       if (state.chatMessages.some((m) => m._id === msg._id)) return state; // duplicate delivery
       return { ...state, chatMessages: [...state.chatMessages, msg].slice(-MAX_CHAT_MESSAGES) };
+    }
+
+    case ActionTypes.CHAT_HISTORY_LOADED: {
+      const { roomId, messages } = action.payload ?? {};
+      if (roomId !== state.chatRoomId || !Array.isArray(messages)) return state;
+      // Merge history + live frames that arrived first; dedupe by _id; chronological order
+      const byId = new Map();
+      for (const m of [...messages, ...state.chatMessages]) {
+        if (m?._id && typeof m.text === 'string') byId.set(String(m._id), { ...m, _id: String(m._id), roomId });
+      }
+      const merged = [...byId.values()]
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+        .slice(-MAX_CHAT_MESSAGES);
+      return { ...state, chatMessages: merged };
     }
 
     default:

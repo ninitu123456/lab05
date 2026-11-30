@@ -2,7 +2,9 @@ import { useAppState, useAppDispatch } from '../context/useAppContext.js';
 import { ActionTypes, CHAT_ROOMS } from '../context/appReducer.js';
 import { ROOM_LABELS } from '../constants/chat.js';
 import { useRealtimeRoom } from '../hooks/useRealtimeRoom.js';
+import { useRoomHistory } from '../hooks/useRoomHistory.js';
 import ChatMessageList from './ChatMessageList.jsx';
+import ChatComposer from './ChatComposer.jsx';
 
 const STATUS_TEXT = Object.freeze({
   idle: 'Idle',
@@ -21,6 +23,8 @@ export default function ChatPanel() {
 
   // ONE socket per mounted panel; re-subscribes only when the room changes
   useRealtimeRoom(chatRoomId);
+  // History once per room (AbortController-guarded)
+  useRoomHistory(chatRoomId);
 
   return (
     <div className="chat">
@@ -45,6 +49,7 @@ export default function ChatPanel() {
       </div>
 
       <ChatMessageList />
+      <ChatComposer />
     </div>
   );
 }
