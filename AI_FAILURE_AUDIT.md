@@ -94,3 +94,30 @@ Copy this template for each incident:
   ```
 - **Verification:** `npm run verify:ex0` → 0.1-B "Clicking the active tab 3× produces 0 commits": commits=0 → PASS
   (`evidence/ex0.1-profiler-same-tab.png`). Lint + build clean.
+
+### [AF-003] Composition panel without `memo` re-renders on every page change
+- **Date:** 2026-11-30
+- **Exercise:** 0.2 (Step 6 — EvidencePanel integration)
+- **Pattern ID:** Other (not in Slide 29 Top 5)
+- **Tool / Model:** Claude (chat assistant)
+- **Failure Prompt:** _(original prompt not recorded; reconstructed from the task row)_
+  > Wire an EvidencePanel into the Evidence tab; it reads no state so it never re-renders on page change.
+- **AI Output (broken):**
+  ```jsx
+  // src/components/EvidencePanel.jsx
+  // Reads NO state → never re-renders on data/filter/page changes
+  export default function EvidencePanel() { useEvidenceLoader(); return (<>…</>); }
+  ```
+- **Root Cause:** "Reads no state" is not enough: its parent `TabPanel` reads `activeTab` via
+  `useAppState()`, so it re-renders on every state change and creates a new `<EvidencePanel />` element.
+  Without `memo` the child renders again (measured: 1 render per page change).
+- **Corrected Diff:**
+  ```diff
+  - export default function EvidencePanel() {
+  + function EvidencePanel() {
+      …
+    }
+  + export default memo(EvidencePanel);
+  ```
+- **Verification:** `npm run verify:ex0` → 0.2-B "Page 1→2: App, ThemeToggle, EvidencePanel do not render":
+  EvidencePanel=0 → PASS (`evidence/ex0.2-profiler-page.png`). Lint + build clean.
