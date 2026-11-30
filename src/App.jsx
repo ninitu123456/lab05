@@ -3,10 +3,12 @@ import AuthBar from './components/AuthBar.jsx';
 import TabBar from './components/TabBar.jsx';
 import TabPanel from './components/TabPanel.jsx';
 import { useEvidenceMcp } from './hooks/useEvidenceMcp.js';
+import { useSupportMcp } from './hooks/useSupportMcp.js';
 
 // App reads NO context → never re-renders; agent tools registered once here
 export default function App() {
   useEvidenceMcp();
+  useSupportMcp();
 
   return (
     <div className="app-shell">

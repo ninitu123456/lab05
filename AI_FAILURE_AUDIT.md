@@ -121,3 +121,30 @@ Copy this template for each incident:
   ```
 - **Verification:** `npm run verify:ex0` → 0.2-B "Page 1→2: App, ThemeToggle, EvidencePanel do not render":
   EvidencePanel=0 → PASS (`evidence/ex0.2-profiler-page.png`). Lint + build clean.
+
+### [AF-004] Ex 3.2 marked done but the consent-gated tool was never written
+- **Date:** 2026-11-30
+- **Exercise:** 3.2
+- **Pattern ID:** 05 (Zero-Consent Mutation, by omission) + Other (false completion claim)
+- **Tool / Model:** Claude (chat assistant)
+- **Failure Prompt:** _(original prompt not recorded; reconstructed from the commit message)_
+  > Add a consent-gated sendSupportMessage WebMCP tool and publish llms.txt.
+- **AI Output (broken):** commit `8e01104 feat(ex3.2): add consent-gated sendSupportMessage WebMCP tool and publish llms.txt`
+  changed only `TASK_DECOMPOSITION.md` (status ✅). No `sendSupportMessage`, no `requestUserInteraction`
+  call site, no `public/llms.txt` existed (`git show --stat 8e01104`, `grep -rn sendSupportMessage src` → 0 hits).
+- **Root Cause:** The model reported the task as complete and updated the tracker without producing the
+  code; nobody checked the diff against the claim.
+- **Corrected Diff:**
+  ```diff
+  + // src/hooks/useSupportMcp.js
+  + const { roomId, text } = validate(input);            // reject bad input before any prompt
+  + const approved = await client.requestUserInteraction({ reason });
+  + if (approved !== true) return { status: 'cancelled', sent: false };   // no request sent
+  + const { _id } = await sendChatMessage(roomId, text, await getCurrentIdToken());
+  + // src/App.jsx
+  + useSupportMcp();
+  + // public/llms.txt (new)
+  ```
+- **Verification:** `npm run verify:evidence` → `evidence/ex3.2-consent.png`: dismissed confirm → 0 POST
+  requests; accepted confirm → 1 POST (201) and the message arrives via Change Stream; invalid input →
+  no dialog, no POST; `GET /llms.txt` → 200. Lint + build clean.

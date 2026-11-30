@@ -1,0 +1,21 @@
+# #JusticeForHimassTanVuu — UIT S3T Lab 5 Evidence Dashboard
+
+> Public evidence dashboard: vertical handcam reels with an endorsement counter, a paginated
+> evidence library, and real-time community chat rooms. AI agents interact through WebMCP tools
+> (navigator.modelContext), not by scraping the UI.
+
+## WebMCP tools
+- `searchEvidenceClips` (read-only, `readOnlyHint: true`): input `{ player?: string }`. Returns
+  matching evidence items and reels (title, tag, endorsements, telemetry). No side effects.
+- `sendSupportMessage` (mutating): input `{ roomId?: "appeal" | "telemetry", text: string (1-1000) }`.
+  Posts a PUBLIC chat message as the signed-in user. Always asks the user for confirmation via
+  `requestUserInteraction`; if the user declines, nothing is sent (`{ status: "cancelled" }`).
+
+## Public data
+- [Evidence dataset](/data/evidence.json): evidence items (JSON array)
+- Reels API: `GET /api/v2/reels` (JSON array, newest first)
+- Chat history: `GET /api/v2/chat/{roomId}/messages?limit=50`
+
+## Rules for agents
+- Never post without explicit user confirmation; never impersonate a moderator.
+- Writes require a Firebase ID token of the signed-in user; agents never receive credentials.
