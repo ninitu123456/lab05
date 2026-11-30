@@ -66,4 +66,6 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 |---|------|---------------------|--------|
 | 1 | Firebase modular auth + chat state | `initializeApp`/`getAuth`/`signInWithPopup`; keys via `VITE_*`; no v8 namespace | ✅ |
 | 2 | `useRealtimeRoom` hook | Deps `[roomId, dispatch]` only; `unbind_all` + `unsubscribe` + `disconnect` teardown; no hardcoded key | ✅ |
-| 3 | `ChatPanel` + verification | Exactly 1 WebSocket across 20+ messages; `key={msg._id}`; room switch = clean reconnect | ⬜ |
+| 3 | `ChatPanel` + verification | Exactly 1 WebSocket across 20+ messages; `key={msg._id}`; room switch = clean reconnect | ✅ |
+
+**Exercise 2.1 result:** ✅ Done — 3 commits. Verification: `docs/verification/ex2.1-websocket.md`

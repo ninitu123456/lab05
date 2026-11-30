@@ -2,10 +2,7 @@ import { useAppState } from '../context/useAppContext.js';
 import { TAB_LABELS } from '../constants/tabs.js';
 import EvidencePanel from './EvidencePanel.jsx';
 import ReelsPanel from './ReelsPanel.jsx';
-
-const PANEL_TEXT = Object.freeze({
-  chat: 'Real-time appeal chat room — coming in Exercise 2.1.',
-});
+import ChatPanel from './ChatPanel.jsx';
 
 function PanelContent({ tab }) {
   switch (tab) {
@@ -13,8 +10,10 @@ function PanelContent({ tab }) {
       return <ReelsPanel />;
     case 'evidence':
       return <EvidencePanel />;
+    case 'chat':
+      return <ChatPanel />;
     default:
-      return <p>{PANEL_TEXT[tab]}</p>;
+      return null;
   }
 }
 

@@ -9,13 +9,15 @@
     "seed": "node --env-file=.env scripts/seed.js",
     "seed:reset": "node --env-file=.env scripts/seed.js --reset",
     "stress": "node --env-file=.env scripts/stress-endorse.js",
-    "race-demo": "node --env-file=.env scripts/race-demo.js"
+    "race-demo": "node --env-file=.env scripts/race-demo.js",
+    "burst": "node --env-file=.env scripts/pusher-burst.js"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
     "express": "^5.3.0",
-    "mongoose": "^8.24.11"
+    "mongoose": "^8.24.11",
+    "pusher": "^5.3.4"
   }
 }

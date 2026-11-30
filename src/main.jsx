@@ -7,6 +7,7 @@ import './styles/reels.css'
 import './styles/ticker.css'
 import './styles/endorse.css'
 import './styles/auth.css'
+import './styles/chat.css'
 import App from './App.jsx'
 import { AppProvider } from './context/AppProvider.jsx'
 
