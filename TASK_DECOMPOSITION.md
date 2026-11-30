@@ -69,3 +69,11 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 | 3 | `ChatPanel` + verification | Exactly 1 WebSocket across 20+ messages; `key={msg._id}`; room switch = clean reconnect | ✅ |
 
 **Exercise 2.1 result:** ✅ Done — 3 commits. Verification: `docs/verification/ex2.1-websocket.md`
+
+
+## Exercise 2.2 — Change Streams & Token-Verified API
+| # | Task | Acceptance Criteria | Status |
+|---|------|---------------------|--------|
+| 1 | Replica set + `Message` model + `verifyFirebaseToken` | `rs0` PRIMARY; roomId/senderUid/senderName/role + timestamps; invalid/missing token → 401 | ✅ |
+| 2 | `changeStream.js` → Pusher | `watch([{ $match: { operationType: 'insert' } }])`; broadcasts `_id` string; resume on error | ⬜ |
+| 3 | Frontend send + E2E verification | POST with Bearer token; message appears via Change Stream → Pusher on all tabs | ⬜ |
