@@ -75,5 +75,5 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 | # | Task | Acceptance Criteria | Status |
 |---|------|---------------------|--------|
 | 1 | Replica set + `Message` model + `verifyFirebaseToken` | `rs0` PRIMARY; roomId/senderUid/senderName/role + timestamps; invalid/missing token → 401 | ✅ |
-| 2 | `changeStream.js` → Pusher | `watch([{ $match: { operationType: 'insert' } }])`; broadcasts `_id` string; resume on error | ⬜ |
+| 2 | `changeStream.js` → Pusher | `watch([{ $match: { operationType: 'insert' } }])`; broadcasts `_id` string; resume on error | ✅ |
 | 3 | Frontend send + E2E verification | POST with Bearer token; message appears via Change Stream → Pusher on all tabs | ⬜ |
