@@ -79,3 +79,12 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 | 3 | Frontend send + E2E verification | POST with Bearer token; message appears via Change Stream → Pusher on all tabs | ✅ |
 
 **Exercise 2.2 result:** ✅ Done — 3 commits. Verification: `docs/verification/ex2.2-change-stream.md`
+
+
+## Exercise 3 — WebMCP Agentic Web
+| # | Task | Acceptance Criteria | Status |
+|---|------|---------------------|--------|
+| 1 | `searchEvidenceClips` | `readOnlyHint: true`; `unregisterTool` on unmount | ✅ |
+| 2 | `sendSupportMessage` + `llms.txt` | `requestUserInteraction` before mutation; cancel = no request; input validated; `/llms.txt` published | ✅ |
+
+Note: project never used `styled-components` / `phosphor-react` (native CSS + text glyphs), so the "React 9 package refactor" has nothing to replace.
