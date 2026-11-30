@@ -2,10 +2,12 @@ import ThemeToggle from './components/ThemeToggle.jsx';
 import AuthBar from './components/AuthBar.jsx';
 import TabBar from './components/TabBar.jsx';
 import TabPanel from './components/TabPanel.jsx';
+import { useEvidenceMcp } from './hooks/useEvidenceMcp.js';
 
-// App reads NO context → it never re-renders on state changes.
-// Only the leaf consumers (AuthBar, TabBar, TabPanel) re-render.
+// App reads NO context → never re-renders; agent tools registered once here
 export default function App() {
+  useEvidenceMcp();
+
   return (
     <div className="app-shell">
       <ThemeToggle />
