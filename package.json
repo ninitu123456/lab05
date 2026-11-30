@@ -11,6 +11,8 @@
     "verify:ex0": "node scripts/verify/ex0.mjs"
   },
   "dependencies": {
+    "firebase": "^13.4.0",
+    "pusher-js": "^8.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

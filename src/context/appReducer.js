@@ -1,4 +1,4 @@
-// Pure reducer — Lab 5 Exercises 0.1, 0.2 & 1.1
+// Pure reducer — Lab 5 Exercises 0.1, 0.2, 1.1, Sprint 2 & 2.1
 // Rules: no fetch, no DOM, no localStorage, no mutation. Same input → same output.
 
 export const ActionTypes = Object.freeze({
@@ -17,11 +17,20 @@ export const ActionTypes = Object.freeze({
   REELS_LOAD_START: 'reels/loadStart',
   REELS_LOAD_SUCCESS: 'reels/loadSuccess',
   REELS_LOAD_FAILURE: 'reels/loadFailure',
+  // Sprint 2
+  REEL_ENDORSED: 'reels/endorsed',
+  // Exercise 2.1
+  AUTH_CHANGED: 'auth/changed',
+  CHAT_SET_ROOM: 'chat/roomSet',
+  CHAT_CONNECTION_CHANGED: 'chat/connectionChanged',
+  APPEND_MESSAGE: 'chat/messageAppended',
 });
 
 export const THEMES = Object.freeze(['dark', 'light']);
 export const TABS = Object.freeze(['reels', 'evidence', 'chat']);
 export const PAGE_SIZES = Object.freeze([3, 6, 9, 12]);
+export const CHAT_ROOMS = Object.freeze(['appeal', 'telemetry']);
+export const MAX_CHAT_MESSAGES = 200;
 
 export const initialState = Object.freeze({
   // Exercise 0.1
@@ -38,6 +47,12 @@ export const initialState = Object.freeze({
   reelList: [],
   reelStatus: 'idle', // 'idle' | 'loading' | 'success' | 'error'
   reelError: null,
+  // Exercise 2.1 — serializable user snapshot (never the Firebase User object)
+  authStatus: 'checking', // 'checking' | 'signedIn' | 'signedOut'
+  authUser: null, // { uid, displayName, photoURL, isAnonymous }
+  chatRoomId: 'appeal',
+  chatConnection: 'idle', // Pusher states: 'initialized' | 'connecting' | 'connected' | 'unavailable' | 'failed' | 'disconnected'
+  chatMessages: [],
 });
 
 const isPositiveInt = (n) => Number.isInteger(n) && n > 0;
@@ -89,6 +104,42 @@ export function appReducer(state, action) {
 
     case ActionTypes.REELS_LOAD_FAILURE:
       return { ...state, reelStatus: 'error', reelError: String(action.payload ?? 'Unknown error') };
+
+    case ActionTypes.REEL_ENDORSED: {
+      const { _id, endorsements } = action.payload ?? {};
+      if (!_id || !Number.isInteger(endorsements)) return state;
+      let changed = false;
+      const reelList = state.reelList.map((reel) => {
+        // Out-of-order responses: only ever move the counter FORWARD
+        if (reel._id !== _id || endorsements <= reel.endorsements) return reel;
+        changed = true;
+        return { ...reel, endorsements };
+      });
+      return changed ? { ...state, reelList } : state;
+    }
+
+    case ActionTypes.AUTH_CHANGED: {
+      const user = action.payload ?? null;
+      if (state.authUser?.uid === user?.uid && state.authStatus !== 'checking') return state;
+      return { ...state, authUser: user, authStatus: user ? 'signedIn' : 'signedOut' };
+    }
+
+    case ActionTypes.CHAT_SET_ROOM:
+      if (!CHAT_ROOMS.includes(action.payload) || action.payload === state.chatRoomId) return state;
+      // New room → fresh message list (messages never leak across rooms)
+      return { ...state, chatRoomId: action.payload, chatMessages: [] };
+
+    case ActionTypes.CHAT_CONNECTION_CHANGED:
+      if (typeof action.payload !== 'string' || action.payload === state.chatConnection) return state;
+      return { ...state, chatConnection: action.payload };
+
+    case ActionTypes.APPEND_MESSAGE: {
+      const msg = action.payload;
+      if (!msg?._id || typeof msg.text !== 'string') return state;
+      if (msg.roomId && msg.roomId !== state.chatRoomId) return state; // late frame from old room
+      if (state.chatMessages.some((m) => m._id === msg._id)) return state; // duplicate delivery
+      return { ...state, chatMessages: [...state.chatMessages, msg].slice(-MAX_CHAT_MESSAGES) };
+    }
 
     default:
       throw new Error(`appReducer: unknown action type "${action.type}"`);
