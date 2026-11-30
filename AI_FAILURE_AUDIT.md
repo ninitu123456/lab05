@@ -148,3 +148,28 @@ Copy this template for each incident:
 - **Verification:** `npm run verify:evidence` → `evidence/ex3.2-consent.png`: dismissed confirm → 0 POST
   requests; accepted confirm → 1 POST (201) and the message arrives via Change Stream; invalid input →
   no dialog, no POST; `GET /llms.txt` → 200. Lint + build clean.
+
+### [AF-005] Reels never autoplay: IntersectionObserver measured against the viewport
+- **Date:** 2026-11-30
+- **Exercise:** 1.1 (Step 3 — ReelCard auto-play lifecycle)
+- **Pattern ID:** Other (not in Slide 29 Top 5)
+- **Tool / Model:** Claude (chat assistant)
+- **Failure Prompt:** _(original prompt not recorded; reconstructed from the task row)_
+  > Add ReelCard with IntersectionObserver({ threshold: 0.75 }) autoplay inside a 100dvh scroll-snap feed.
+- **AI Output (broken):**
+  ```js
+  const observer = new IntersectionObserver(callback, { threshold: VISIBLE_THRESHOLD }); // root = viewport
+  ```
+- **Root Cause:** The model copied the slide snippet, where the feed IS the viewport. In this app the
+  header pushes the `100dvh` feed down (feed top at 332 px on 1280×800, 366 px on 375×812), so each
+  100dvh card is at most 55–59% inside the viewport. The 0.75 threshold was never reached: all 4 videos
+  stayed paused (readyState 4) until the user scrolled the whole page. The previous doc result had been
+  written without measuring this.
+- **Corrected Diff:**
+  ```diff
+  - { threshold: VISIBLE_THRESHOLD },
+  + { root: container.closest('.reel-feed'), threshold: VISIBLE_THRESHOLD },
+  ```
+- **Verification:** `npm run verify:evidence` → 1.1-A: after a wheel burst exactly 1 video plays and it is
+  the visible reel (max 1 playing at any 30 ms sample); 1.1-B 60.0 fps; 1.1-C CLS 0
+  (`evidence/ex1.1-*.png`). Before the fix the same script timed out waiting for any video to play.

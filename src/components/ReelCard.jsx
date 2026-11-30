@@ -38,7 +38,9 @@ function ReelCard({ reel }) {
           video.pause();
         }
       },
-      { threshold: VISIBLE_THRESHOLD },
+      // root = the snap-scrolling feed, not the viewport: the header pushes the 100dvh feed down,
+      // so against the viewport a card is never ≥ 75% visible and nothing would ever autoplay.
+      { root: container.closest('.reel-feed'), threshold: VISIBLE_THRESHOLD },
     );
 
     observer.observe(container);
