@@ -60,3 +60,10 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 | 4 | Verification | Rapid scroll auto-pause; N clicks → +N in DB; UI matches DB after parallel stress | ✅ |
 **Sprint 2 result:** ✅ Done — 3 commits. Evidence: `docs/verification/sprint2-*.png`
 
+
+## Exercise 2.1 — Leak-Free WebSocket & Firebase v10+
+| # | Task | Acceptance Criteria | Status |
+|---|------|---------------------|--------|
+| 1 | Firebase modular auth + chat state | `initializeApp`/`getAuth`/`signInWithPopup`; keys via `VITE_*`; no v8 namespace | ✅ |
+| 2 | `useRealtimeRoom` hook | Deps `[roomId, dispatch]` only; `unbind_all` + `unsubscribe` + `disconnect` teardown; no hardcoded key | ✅ |
+| 3 | `ChatPanel` + verification | Exactly 1 WebSocket across 20+ messages; `key={msg._id}`; room switch = clean reconnect | ⬜ |
