@@ -1,10 +1,11 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import TelemetryTicker from './TelemetryTicker.jsx';
+import EndorseButton from './EndorseButton.jsx';
 
 const VISIBLE_THRESHOLD = 0.75; // play only when ≥ 75% of the reel is on screen
 
 /**
- * Exercise 1.1 — 60fps vertical reel (contract: Slide 24).
+ * Exercise 1.1 — 60fps vertical reel (contract: Slide 24) + Sprint 2 endorse wiring.
  * - IntersectionObserver auto-play / auto-pause (frees the hardware decoder offscreen).
  * - play().catch(): browsers reject autoplay with sound → fall back to muted.
  * - observer.disconnect() teardown → zero observer leaks.
@@ -82,6 +83,7 @@ function ReelCard({ reel }) {
 
         {/* WCAG 2.2 AA accessible playback control contract */}
         <div className="reel-card__actions">
+          <EndorseButton reelId={reel._id} count={reel.endorsements} />
           <button
             type="button"
             className="reel-card__btn"

@@ -5,6 +5,7 @@ import './styles/theme.css'
 import './styles/evidence.css'
 import './styles/reels.css'
 import './styles/ticker.css'
+import './styles/endorse.css'
 import App from './App.jsx'
 import { AppProvider } from './context/AppProvider.jsx'
 
