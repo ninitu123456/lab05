@@ -67,3 +67,30 @@ Copy this template for each incident:
   + import { TAB_LABELS } from '../constants/tabs.js';
   ```
 - **Verification:** `npm run lint` → `react(only-export-components)` warning gone; `npm run build` passes.
+
+### [AF-002] Same-tab click still commits: assumed `useReducer` eager bail-out
+- **Date:** 2026-11-30
+- **Exercise:** 0.1 (Step 6 — TabBar)
+- **Pattern ID:** Other (not in Slide 29 Top 5)
+- **Tool / Model:** Claude (chat assistant)
+- **Failure Prompt:** _(original prompt not recorded; reconstructed from the task row)_
+  > Build a TabBar that dispatches SET_ACTIVE_TAB; clicking the active tab must cause zero re-renders.
+- **AI Output (broken):**
+  ```js
+  // src/components/TabBar.jsx — always dispatches, relies on the reducer returning the same state
+  const selectTab = (tab) => dispatch({ type: ActionTypes.SET_ACTIVE_TAB, payload: tab });
+  // src/context/appReducer.js
+  // Same tab → return the SAME reference → React bails out, zero re-render
+  ```
+- **Root Cause:** The model applied the pre-React-19 "eager state" bail-out to `useReducer`. React 19
+  only bails out *after* rendering: the reducer runs during render, every component bails out, but the
+  root is still committed. `verify:ex0` measured 3 commits for 3 clicks.
+- **Corrected Diff:**
+  ```diff
+  - const selectTab = (tab) => dispatch({ type: ActionTypes.SET_ACTIVE_TAB, payload: tab });
+  + const selectTab = (tab) => {
+  +   if (tab !== activeTab) dispatch({ type: ActionTypes.SET_ACTIVE_TAB, payload: tab });
+  + };
+  ```
+- **Verification:** `npm run verify:ex0` → 0.1-B "Clicking the active tab 3× produces 0 commits": commits=0 → PASS
+  (`evidence/ex0.1-profiler-same-tab.png`). Lint + build clean.

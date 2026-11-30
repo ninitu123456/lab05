@@ -6,7 +6,11 @@ export default function TabBar() {
   const { activeTab } = useAppState();
   const dispatch = useAppDispatch();
 
-  const selectTab = (tab) => dispatch({ type: ActionTypes.SET_ACTIVE_TAB, payload: tab });
+  // React 19 has no eager bail-out for useReducer: dispatching the active tab still commits the root.
+  // Skip the dispatch entirely → 0 commits when the active tab is clicked again.
+  const selectTab = (tab) => {
+    if (tab !== activeTab) dispatch({ type: ActionTypes.SET_ACTIVE_TAB, payload: tab });
+  };
 
   // WAI-ARIA Tabs pattern: ←/→ moves between tabs
   const handleKeyDown = (event) => {

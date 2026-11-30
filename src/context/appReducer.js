@@ -70,7 +70,8 @@ export function appReducer(state, action) {
       return { ...state, theme: action.payload };
 
     case ActionTypes.SET_ACTIVE_TAB:
-      // Same tab or invalid tab → return the SAME reference → React bails out, zero re-render
+      // Same tab or invalid tab → return the SAME reference → no component re-renders
+      // (React 19 still commits the root, so TabBar also skips dispatching the active tab)
       if (!TABS.includes(action.payload) || action.payload === state.activeTab) return state;
       return { ...state, activeTab: action.payload };
 
