@@ -102,7 +102,7 @@ Note: project never used `styled-components` / `phosphor-react` (native CSS + te
 | # | Task | Acceptance Criteria | Status |
 |---|------|---------------------|--------|
 | 1 | `GET /api/v2/reels/:id/telemetry` | Sub-second recoil / desync / frame-delta series; 400 bad id; 404 missing; flagged `synthetic` | ✅ |
-| 2 | Rate limiting | 100 req/min per client on `/api/v2`; 429 + `Retry-After` | ⬜ |
+| 2 | Rate limiting | 100 req/min per client on `/api/v2`; 429 + `Retry-After` | ✅ |
 | 3 | Zod schemas + `queryEvidenceTelemetry` | Strict Zod → JSON Schema `inputSchema`; `readOnlyHint: true`; fps stability, recoil, desync | ⬜ |
 | 4 | `compareBanTimeline` | `readOnlyHint: true`; sourced ban timestamps vs handcam timestamps | ⬜ |
 | 5 | `draftCommunityAppeal` + draft panel | `readOnlyHint: false`; Zod validation then `requestUserInteraction` before staging | ⬜ |

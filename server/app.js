@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { reelsRouter } from './routes/reels.js';
 import { chatRouter } from './routes/chat.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import { rateLimit } from './middleware/rateLimit.js';
 
 // App is exported separately from listen() → testable without opening a port
 export const app = express();
@@ -17,6 +18,9 @@ app.get('/api/health', (req, res) => {
     uptimeSec: Math.round(process.uptime()),
   });
 });
+
+// Homework 2: 100 read requests / minute per client on the versioned API
+app.use('/api/v2', rateLimit({ max: Number(process.env.RATE_LIMIT_MAX) || 100 }));
 
 // Versioned resource mounts
 app.use('/api/v2/reels', reelsRouter);
