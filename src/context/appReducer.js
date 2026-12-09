@@ -36,7 +36,7 @@ export const ActionTypes = Object.freeze({
 export const THEMES = Object.freeze(['dark', 'light']);
 export const TABS = Object.freeze(['reels', 'evidence', 'chat']);
 export const PAGE_SIZES = Object.freeze([3, 6, 9, 12]);
-export const CHAT_ROOMS = Object.freeze(['appeal', 'telemetry']);
+export const CHAT_ROOMS = Object.freeze(['appeal', 'henho']);
 export const MAX_CHAT_MESSAGES = 200;
 
 export const initialState = Object.freeze({

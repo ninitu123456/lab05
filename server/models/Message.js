@@ -2,7 +2,8 @@ import mongoose from 'mongoose';
 
 const { Schema, model } = mongoose;
 
-export const CHAT_ROOMS = Object.freeze(['appeal', 'telemetry']);
+// Homework 3 dual rooms: Community Appeal Hub + "Hẹn Hò Nhưng Không Yêu"
+export const CHAT_ROOMS = Object.freeze(['appeal', 'henho']);
 export const CHAT_ROLES = Object.freeze(['supporter', 'moderator', 'agent']);
 
 // Defense in depth: strip control + invisible/bidi characters before validation & storage

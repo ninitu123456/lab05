@@ -1,8 +1,8 @@
-import { Message } from './models/Message.js';
+import { Message, CHAT_ROOMS } from './models/Message.js';
 import { pusher } from './config/pusher.js';
 
-// Exercise 2.2 contract: watch INSERTS only → broadcast to the message's room
-const PIPELINE = [{ $match: { operationType: 'insert' } }];
+// Exercise 2.2 + Homework 3: watch INSERTS only, SCOPED to the known rooms (filtered inside MongoDB)
+const PIPELINE = [{ $match: { operationType: 'insert', 'fullDocument.roomId': { $in: [...CHAT_ROOMS] } } }];
 const RETRY_MS = 2000;
 
 /** Mongo document → wire payload. _id as STRING = stable React key on every client */
@@ -33,7 +33,7 @@ export function startMessageStream({ broadcaster = pusher, model = Message } = {
   const open = () => {
     if (stopped) return;
     stream = model.watch(PIPELINE, resumeToken ? { resumeAfter: resumeToken } : {});
-    console.log(`[stream] watching messages${resumeToken ? ' (resumed)' : ''}`);
+    console.log(`[stream] watching messages in rooms: ${CHAT_ROOMS.join(', ')}${resumeToken ? ' (resumed)' : ''}`);
 
     stream.on('change', async (change) => {
       resumeToken = change._id;

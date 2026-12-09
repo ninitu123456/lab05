@@ -107,3 +107,13 @@ Note: project never used `styled-components` / `phosphor-react` (native CSS + te
 | 4 | `compareBanTimeline` | `readOnlyHint: true`; sourced ban timestamps vs handcam timestamps | ✅ |
 | 5 | `draftCommunityAppeal` + draft panel | `readOnlyHint: false`; Zod validation then `requestUserInteraction` before staging | ✅ |
 | 6 | Injection defense + `robots.txt` + `llms.txt` + verification | Untrusted text wrapped as data; crawler rules; endpoints & policies listed; evidence | ✅ |
+
+
+## Homework 3 — Multi-Room Real-Time Chat & Production Deploy
+| # | Task | Acceptance Criteria | Status |
+|---|------|---------------------|--------|
+| 1 | Dual rooms + scoped Change Stream | Rooms `appeal` & `henho` (client + server enum); `watch` `$match` on `fullDocument.roomId` | ✅ |
+| 2 | `ChatWorkspace` adaptive drawer | `@container` switch at 600px; `aria-expanded` toggle; bubble contrast ≥ 4.5:1; 44×44px targets | ⬜ |
+| 3 | Production hardening | CORS allowlist via env; `.env.example` documented; no secret in git history | ⬜ |
+| 4 | Live deployment | Atlas (replica set) + backend + frontend URLs live; Firebase authorized domain | ⬜ |
+| 5 | Live verification + AI audit | Lighthouse a11y ≥ 95; 1 WebSocket / 20 msgs; 401 on invalid token; `AI_FAILURE_AUDIT.md` complete | ⬜ |

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { sanitizeText, looksLikeInjection } from './untrusted.js';
+import { CHAT_ROOMS } from '../context/appReducer.js';
 
 const objectId = z.string().regex(/^[a-f0-9]{24}$/, 'must be a 24-char hex id');
 
@@ -34,7 +35,7 @@ export const draftCommunityAppealInput = z
 
 export const readChatRoomInput = z
   .object({
-    roomId: z.enum(['appeal', 'telemetry']).describe('Chat room to read'),
+    roomId: z.enum([...CHAT_ROOMS]).describe('Chat room to read'),
     limit: z.number().int().min(1).max(50).default(20).describe('Most recent N messages'),
   })
   .strict();
