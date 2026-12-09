@@ -1,4 +1,4 @@
-// Pure reducer — Lab 5 Exercises 0.1–3.2, Sprint 2 & Homework 1
+// Pure reducer — Lab 5 Exercises 0.1–3.2, Sprint 2, Homework 1 & 2
 // Rules: no fetch, no DOM, no localStorage, no mutation. Same input → same output.
 
 export const ActionTypes = Object.freeze({
@@ -28,6 +28,9 @@ export const ActionTypes = Object.freeze({
   APPEND_MESSAGE: 'chat/messageAppended',
   // Exercise 2.2
   CHAT_HISTORY_LOADED: 'chat/historyLoaded',
+  // Homework 2
+  APPEAL_DRAFT_STAGED: 'appeal/draftStaged',
+  APPEAL_DRAFT_CLEARED: 'appeal/draftCleared',
 });
 
 export const THEMES = Object.freeze(['dark', 'light']);
@@ -59,6 +62,8 @@ export const initialState = Object.freeze({
   chatRoomId: 'appeal',
   chatConnection: 'idle', // Pusher states: 'initialized' | 'connecting' | 'connected' | 'unavailable' | 'failed' | 'disconnected'
   chatMessages: [],
+  // Homework 2 — agent-staged appeal draft awaiting human action
+  appealDraft: null, // { id, reelId, player, title, text, stagedAt }
 });
 
 const isPositiveInt = (n) => Number.isInteger(n) && n > 0;
@@ -168,6 +173,15 @@ export function appReducer(state, action) {
         .slice(-MAX_CHAT_MESSAGES);
       return { ...state, chatMessages: merged };
     }
+
+    case ActionTypes.APPEAL_DRAFT_STAGED: {
+      const d = action.payload;
+      if (!d?.id || typeof d.text !== 'string') return state;
+      return { ...state, appealDraft: d };
+    }
+
+    case ActionTypes.APPEAL_DRAFT_CLEARED:
+      return state.appealDraft === null ? state : { ...state, appealDraft: null };
 
     default:
       throw new Error(`appReducer: unknown action type "${action.type}"`);

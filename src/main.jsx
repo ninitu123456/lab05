@@ -11,6 +11,7 @@ import './styles/chat.css'
 import './styles/composer.css'
 import './styles/hud.css'
 import './styles/case.css'
+import './styles/appeal.css'
 import App from './App.jsx'
 import { AppProvider } from './context/AppProvider.jsx'
 

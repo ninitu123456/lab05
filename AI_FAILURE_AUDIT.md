@@ -204,3 +204,34 @@ Copy this template for each incident:
 - **Verification:** `npm run lint` (oxlint) exit 0; `npm run build` ✓ 179 modules; `npm run dev`
   loads with no `vite-error-overlay`; in the browser `__webmcp.list()` →
   `["searchEvidenceClips", "sendSupportMessage", "queryEvidenceTelemetry"]`.
+
+### [AF-007] Recurrence of AF-006: `useWebMcpChatTools` re-introduced while adding AppealDraftPanel
+- **Date:** 2026-12-09
+- **Exercise:** HW2 (draftCommunityAppeal / AppealDraftPanel wiring in `App.jsx`)
+- **Pattern ID:** Other (not in Slide 29 Top 5)
+- **Tool / Model:** AI coding assistant (uncommitted working-copy edit; exact tool not recorded)
+- **Failure Prompt:** _(original prompt not recorded; reconstructed from the uncommitted diff)_
+  > Mount `AppealDraftPanel` in `App.jsx` and register the `draftCommunityAppeal` tool.
+- **AI Output (broken):**
+  ```js
+  import AppealDraftPanel from './components/AppealDraftPanel.jsx';
+  import { useWebMcpChatTools } from './hooks/useWebMcpChatTools.js'; // file does not exist (again)
+  // ...
+  useWebMcpChatTools();
+  ```
+  `npm run build`: `[UNRESOLVED_IMPORT] Could not resolve './hooks/useWebMcpChatTools.js' in src/App.jsx`.
+- **Root Cause:** Same invented hook name as AF-006. The AF-006 fix was already committed, but the next
+  edit of `App.jsx` rewrote the import block from the model's own idea of the file instead of
+  the file on disk, and renamed `useSupportMcp` again. `sendSupportMessage` is still registered only in
+  `src/hooks/useSupportMcp.js`; the new toolkit in `src/agent/webmcpRegistry.js` does not register it.
+  Prevention: prompts that touch `App.jsx` should say "keep `useSupportMcp` unchanged".
+- **Corrected Diff:**
+  ```diff
+  - import { useWebMcpChatTools } from './hooks/useWebMcpChatTools.js';
+  + import { useSupportMcp } from './hooks/useSupportMcp.js';
+  ...
+  -   useWebMcpChatTools();
+  +   useSupportMcp();
+  ```
+  (`AppealDraftPanel` import and `<AppealDraftPanel />` kept as written.)
+- **Verification:** `npm run lint` (oxlint) exit 0; `npm run build` ✓ 184 modules, built in 242 ms.

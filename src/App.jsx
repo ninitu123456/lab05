@@ -2,11 +2,12 @@ import ThemeToggle from './components/ThemeToggle.jsx';
 import AuthBar from './components/AuthBar.jsx';
 import TabBar from './components/TabBar.jsx';
 import TabPanel from './components/TabPanel.jsx';
+import AppealDraftPanel from './components/AppealDraftPanel.jsx';
 import { useEvidenceMcp } from './hooks/useEvidenceMcp.js';
 import { useSupportMcp } from './hooks/useSupportMcp.js';
 import { useAgentToolkit } from './agent/webmcpRegistry.js';
 
-// App reads NO context → never re-renders; agent tools registered once here
+// App reads NO state (dispatch only) → never re-renders; agent tools registered once here
 export default function App() {
   useEvidenceMcp();
   useSupportMcp();
@@ -22,6 +23,7 @@ export default function App() {
         <TabBar />
       </header>
       <main className="app-main">
+        <AppealDraftPanel />
         <TabPanel />
       </main>
     </div>

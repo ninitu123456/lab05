@@ -1,0 +1,41 @@
+.appeal-draft {
+  margin-block-end: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.appeal-draft__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+}
+
+.appeal-draft__tag {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: #f2cc60;
+  color: #1f2328;
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.appeal-draft__text {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.appeal-draft__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
