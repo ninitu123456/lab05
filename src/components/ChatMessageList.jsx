@@ -11,7 +11,7 @@ const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
 // memo + stable key={_id}: a new message renders ONE new <li>, old bubbles untouched
 const ChatMessage = memo(function ChatMessage({ message, isOwn }) {
   return (
-    <li className={`chat-msg${isOwn ? ' chat-msg--own' : ''}`}>
+    <li className={`chat-msg chat-bubble${isOwn ? ' chat-msg--own' : ''}`}>
       <div className="chat-msg__meta">
         <span className="chat-msg__sender">{message.senderName}</span>
         <time dateTime={message.createdAt}>{timeFormatter.format(new Date(message.createdAt))}</time>

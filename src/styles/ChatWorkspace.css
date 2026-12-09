@@ -1,0 +1,139 @@
+/* ===== Container Query Context: replaces viewport media queries (Slide 32) ===== */
+.chat-workspace-container {
+  container-type: inline-size;
+  container-name: chatWorkspace;
+}
+
+.chat-workspace {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+/* Toggle is only needed in the stacked (narrow) layout */
+.drawer-toggle {
+  display: none;
+}
+
+/* ===== Rooms drawer (sidebar when wide) ===== */
+.chat-drawer__list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-drawer__room {
+  display: grid;
+  gap: 0.125rem;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chat-drawer__room[aria-current='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.chat-drawer__name {
+  font-weight: 700;
+}
+
+.chat-drawer__desc {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+/* ===== Conversation column ===== */
+.chat-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.chat-main__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.chat-main__title {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+/* ===== WCAG 2.2 AA: contrast ≥ 4.5:1 text-to-bubble (fixed colours, both themes) ===== */
+.chat-bubble {
+  background: #161f30;
+  color: #f8fafc; /* ≈ 16:1 on #161F30 */
+  border-color: #2a3650;
+}
+
+.chat-bubble .chat-msg__meta {
+  color: #cbd5e1; /* ≈ 11:1 on #161F30 */
+}
+
+.chat-bubble .chat-msg__sender {
+  color: #f8fafc;
+}
+
+.chat-bubble.chat-msg--own {
+  background: #1e3a5f;
+  border-color: #4cc2ff; /* text #F8FAFC ≈ 11:1 on #1E3A5F */
+}
+
+/* ===== WCAG 2.2 AA: minimum 44×44px interactive targets ===== */
+.drawer-toggle,
+.chat-send-btn {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+
+.drawer-toggle:focus-visible,
+.chat-drawer__room:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ===== Stacked drawer layout switches automatically below 600px ===== */
+@container chatWorkspace (max-width: 600px) {
+  .chat-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .drawer-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+    padding: 0 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chat-drawer {
+    display: none;
+  }
+
+  .chat-drawer[data-open='true'] {
+    display: block;
+  }
+}

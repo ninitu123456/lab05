@@ -50,14 +50,14 @@ export default function ChatComposer() {
         disabled={!signedIn}
         placeholder={
           signedIn
-            ? 'Write a public appeal message… (Enter to send, Shift+Enter for new line)'
+            ? 'Write a message… (Enter to send, Shift+Enter for new line)'
             : 'Sign in to join the chat'
         }
         aria-describedby="chat-counter"
       />
       <div className="composer__bar">
         <span id="chat-counter" className="composer__counter">{text.length}/{MAX_LEN}</span>
-        <button type="submit" className="composer__send" disabled={!canSend} aria-busy={sending}>
+        <button type="submit" className="composer__send chat-send-btn" disabled={!canSend} aria-busy={sending}>
           {sending ? 'Sending…' : 'Send'}
         </button>
       </div>
