@@ -3,6 +3,7 @@ import { Reel } from '../models/Reel.js';
 import { validateObjectId } from '../middleware/validateObjectId.js';
 import { verifyFirebaseToken } from '../middleware/verifyFirebaseToken.js';
 import { signReel } from './signatures.js';
+import { buildTelemetrySeries } from '../utils/telemetrySeries.js';
 
 export const reelsRouter = Router();
 
@@ -17,6 +18,13 @@ reelsRouter.get('/:id', async (req, res) => {
   const reel = await Reel.findById(req.params.id).select('-__v').lean();
   if (!reel) return res.status(404).json({ error: 'Reel not found' });
   res.json(reel);
+});
+
+// Homework 2: sub-second recoil / desync / frame-delta series (synthetic, derived from HUD)
+reelsRouter.get('/:id/telemetry', async (req, res) => {
+  const reel = await Reel.findById(req.params.id).select('title player hud').lean();
+  if (!reel) return res.status(404).json({ error: 'Reel not found' });
+  res.json({ reelId: reel._id, title: reel.title, player: reel.player, ...buildTelemetrySeries(reel.hud) });
 });
 
 // Exercise 1.2: anonymous atomic counter (kept for the concurrency stress test)

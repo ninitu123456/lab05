@@ -96,3 +96,14 @@ Note: project never used `styled-components` / `phosphor-react` (native CSS + te
 | 1 | `AppealSignature` + `POST /api/v2/reels/:id/signatures` | Compound unique `{ reelId, voterHash }`; insert + `$inc` in one transaction; duplicate → 409, counter unchanged; no token → 401 | ✅ |
 | 2 | `RecoilTelemetryHud` + sign button | fps / verticalRecoilDeg / syncOffsetMs; NOMINAL ≥59.4, MARGINAL ≥55, DESYNC <55; `aria-pressed`; data labelled synthetic | ✅ |
 | 3 | Player/stage filters + case timeline + verification | Derived filtering (no extra effect); AbortController; sourced Sept 23, 2026 ban timeline | ✅ |
+
+
+## Homework 2 — Agentic WebMCP Evidence & Chat Copilot
+| # | Task | Acceptance Criteria | Status |
+|---|------|---------------------|--------|
+| 1 | `GET /api/v2/reels/:id/telemetry` | Sub-second recoil / desync / frame-delta series; 400 bad id; 404 missing; flagged `synthetic` | ✅ |
+| 2 | Rate limiting | 100 req/min per client on `/api/v2`; 429 + `Retry-After` | ⬜ |
+| 3 | Zod schemas + `queryEvidenceTelemetry` | Strict Zod → JSON Schema `inputSchema`; `readOnlyHint: true`; fps stability, recoil, desync | ⬜ |
+| 4 | `compareBanTimeline` | `readOnlyHint: true`; sourced ban timestamps vs handcam timestamps | ⬜ |
+| 5 | `draftCommunityAppeal` + draft panel | `readOnlyHint: false`; Zod validation then `requestUserInteraction` before staging | ⬜ |
+| 6 | Injection defense + `robots.txt` + `llms.txt` + verification | Untrusted text wrapped as data; crawler rules; endpoints & policies listed; evidence | ⬜ |
