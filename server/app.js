@@ -4,11 +4,19 @@ import { reelsRouter } from './routes/reels.js';
 import { chatRouter } from './routes/chat.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { rateLimit } from './middleware/rateLimit.js';
+import { corsAllowlist } from './middleware/corsAllowlist.js';
 
 // App is exported separately from listen() → testable without opening a port
 export const app = express();
 
 app.disable('x-powered-by');
+
+// Behind a hosting proxy (Railway/Render), trust the first hop so req.ip = real client IP (rate limit)
+if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
+
+// Homework 3: cross-origin calls from the deployed frontend only (dev uses the Vite proxy → same origin)
+app.use(corsAllowlist((process.env.CORS_ORIGINS ?? '').split(',')));
+
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (req, res) => {
