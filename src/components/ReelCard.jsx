@@ -1,7 +1,8 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import TelemetryTicker from './TelemetryTicker.jsx';
 import EndorseButton from './EndorseButton.jsx';
-
+import SignAppealButton from './SignAppealButton.jsx';
+import RecoilTelemetryHud from './RecoilTelemetryHud.jsx';
 const VISIBLE_THRESHOLD = 0.75; // play only when ≥ 75% of the reel is on screen
 
 /**
@@ -76,7 +77,7 @@ function ReelCard({ reel }) {
 
       {/* Ticker pauses together with the reel (WCAG 2.2.2) */}
       <TelemetryTicker items={reel.telemetry} running={isPlaying} />
-
+      {reel.hud && <RecoilTelemetryHud telemetry={reel.hud} zone={reel.hud.zone} />}
       <div className="reel-card__overlay">
         <div className="reel-card__info">
           <h3 className="reel-card__title">{reel.title}</h3>
@@ -86,6 +87,7 @@ function ReelCard({ reel }) {
         {/* WCAG 2.2 AA accessible playback control contract */}
         <div className="reel-card__actions">
           <EndorseButton reelId={reel._id} count={reel.endorsements} />
+          <SignAppealButton reelId={reel._id} />
           <button
             type="button"
             className="reel-card__btn"
