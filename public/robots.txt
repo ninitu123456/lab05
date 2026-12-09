@@ -1,0 +1,21 @@
+# UIT S3T Lab 5 — #JusticeForHimassTanVuu Evidence Dashboard
+# Agents: read /llms.txt for tools, endpoints and safety policies.
+
+# Default: public pages may be crawled, the API may not
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
+# No AI-training crawlers (community content, demo data)
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /

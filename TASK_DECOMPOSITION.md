@@ -106,4 +106,4 @@ Note: project never used `styled-components` / `phosphor-react` (native CSS + te
 | 3 | Zod schemas + `queryEvidenceTelemetry` | Strict Zod → JSON Schema `inputSchema`; `readOnlyHint: true`; fps stability, recoil, desync | ✅ |
 | 4 | `compareBanTimeline` | `readOnlyHint: true`; sourced ban timestamps vs handcam timestamps | ✅ |
 | 5 | `draftCommunityAppeal` + draft panel | `readOnlyHint: false`; Zod validation then `requestUserInteraction` before staging | ✅ |
-| 6 | Injection defense + `robots.txt` + `llms.txt` + verification | Untrusted text wrapped as data; crawler rules; endpoints & policies listed; evidence | ⬜ |
+| 6 | Injection defense + `robots.txt` + `llms.txt` + verification | Untrusted text wrapped as data; crawler rules; endpoints & policies listed; evidence | ✅ |
