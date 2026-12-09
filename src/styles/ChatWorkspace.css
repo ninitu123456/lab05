@@ -82,6 +82,12 @@
   border-color: #2a3650;
 }
 
+/* Pin the message text too: `.tab-panel p { color: var(--text-muted) }` (index.css) beats the inherited
+   bubble colour, and --text-muted is #57606a in the light theme → 2.6:1 on this fixed dark bubble */
+.chat-bubble .chat-msg__text {
+  color: #f8fafc;
+}
+
 .chat-bubble .chat-msg__meta {
   color: #cbd5e1; /* ≈ 11:1 on #161F30 */
 }

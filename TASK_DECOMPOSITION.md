@@ -116,4 +116,6 @@ Note: project never used `styled-components` / `phosphor-react` (native CSS + te
 | 2 | `ChatWorkspace` adaptive drawer | `@container` switch at 600px; `aria-expanded` toggle; bubble contrast ≥ 4.5:1; 44×44px targets | ✅ |
 | 3 | Production hardening | CORS allowlist via env; `.env.example` documented; no secret in git history | ✅ |
 | 4 | Live deployment | Atlas (replica set) + backend + frontend URLs live; Firebase authorized domain | ✅ |
-| 5 | Live verification + AI audit | Lighthouse a11y ≥ 95; 1 WebSocket / 20 msgs; 401 on invalid token; `AI_FAILURE_AUDIT.md` complete | ⬜ |
+| 5 | Live verification + AI audit | Lighthouse a11y ≥ 95; 1 WebSocket / 20 msgs; 401 on invalid token; `AI_FAILURE_AUDIT.md` complete | ✅ |
+
+**Homework 3 result:** ✅ Done — 5/5 commits. Verification: `docs/verification/hw3-deploy.md`

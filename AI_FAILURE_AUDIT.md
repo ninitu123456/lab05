@@ -13,6 +13,19 @@
 | 04 | `react-ticker`, `react-virtualized-legacy`, `@material-ui/core` | Package Deprecation Bloat | Native CSS/HTML5 (`@keyframes marquee` + hardware acceleration) |
 | 05 | `navigator.modelContext` tool mutating data without consent | Zero-Consent Mutation Exploit | `await client.requestUserInteraction({ reason })` before mutation |
 
+## Summary — Slide 29 patterns in this repo
+
+Checked 2026-12-09 with `grep` over `src/`, `server/` (no `node_modules`), both `package.json`, and
+`git log --all -S"<pattern>"` over history. Every hit was a comment or a doc row naming the pattern it avoids.
+
+| ID | Shipped in code? | Guard |
+|----|------------------|-------|
+| 01 | No: no `useEffect` with `messages` in its deps, now or in history | `src/hooks/useRealtimeRoom.js` deps `[roomId, dispatch]`; teardown `unbind_all → unsubscribe → disconnect`; one socket over 20 messages on production (`evidence/hw3-single-websocket-prod.png`) |
+| 02 | No: `firebase.initializeApp` / `firebase.auth()` appear only in a comment | `src/lib/firebase.js` modular `initializeApp` + `getAuth(app)` (Firebase 13) |
+| 03 | No: no Mongoose callbacks, no `useNewUrlParser` / `useUnifiedTopology` options | `server/config/db.js` `await mongoose.connect(uri)`; Express 5 forwards rejected async handlers to `errorHandler` |
+| 04 | No: none of `react-ticker`, `react-virtualized*`, `@material-ui/*`, `@mui/*` in either `package.json` | `src/styles/ticker.css` `@keyframes marquee` + `translate3d` (`TelemetryTicker`) |
+| 05 | No zero-consent mutation shipped. AF-004: the consent tool was marked done before it existed | `sendSupportMessage` posts only if `requestUserInteraction()` returns `true` (`src/hooks/useSupportMcp.js`); `draftCommunityAppeal` asks for consent through `src/agent/consent.js` and only stages a draft |
+
 ---
 
 ## Log Entries
@@ -176,7 +189,7 @@ Copy this template for each incident:
 
 ### [AF-006] App imports a WebMCP hook file that never existed
 - **Date:** 2026-12-09
-- **Exercise:** 3.2 (sendSupportMessage registration) while wiring the new `useAgentToolkit`
+- **Exercise:** HW2 task 2 (wiring `useAgentToolkit` for `queryEvidenceTelemetry`; fix landed in commit `9047c58`)
 - **Pattern ID:** Other (not in Slide 29 Top 5)
 - **Tool / Model:** AI coding assistant (uncommitted working-copy edit; exact tool not recorded)
 - **Failure Prompt:** _(original prompt not recorded; reconstructed from the uncommitted diff)_
@@ -207,7 +220,7 @@ Copy this template for each incident:
 
 ### [AF-007] Recurrence of AF-006: `useWebMcpChatTools` re-introduced while adding AppealDraftPanel
 - **Date:** 2026-12-09
-- **Exercise:** HW2 (draftCommunityAppeal / AppealDraftPanel wiring in `App.jsx`)
+- **Exercise:** HW2 (draftCommunityAppeal / AppealDraftPanel wiring in `App.jsx`; fix landed in commit `1d6f93c`)
 - **Pattern ID:** Other (not in Slide 29 Top 5)
 - **Tool / Model:** AI coding assistant (uncommitted working-copy edit; exact tool not recorded)
 - **Failure Prompt:** _(original prompt not recorded; reconstructed from the uncommitted diff)_
@@ -235,3 +248,80 @@ Copy this template for each incident:
   ```
   (`AppealDraftPanel` import and `<AppealDraftPanel />` kept as written.)
 - **Verification:** `npm run lint` (oxlint) exit 0; `npm run build` ✓ 184 modules, built in 242 ms.
+
+### [AF-008] `Test-Api` PowerShell helper crashes when the server does not answer
+- **Date:** 2026-12-09
+- **Exercise:** HW2 / HW3 API checks (`/api/v2/reels/:id/telemetry`, chat routes) from PowerShell
+- **Pattern ID:** Other (not in Slide 29 Top 5)
+- **Tool / Model:** AI coding assistant (chat). The crashing version was not saved; the snippet below
+  is rebuilt from the error message and run again to confirm it fails the same way.
+- **Failure Prompt:**
+  > Đưa tôi một hàm PowerShell `Test-Api($Method, $Path)` chạy được trên máy này, in ra "<status> <body>"
+  > cho cả 2xx lẫn 4xx/5xx.
+- **AI Output (broken):**
+  ```powershell
+  } catch {
+      $res = $_.Exception.Response
+      $reader = New-Object System.IO.StreamReader($res.GetResponseStream())   # $res is $null here
+      "$([int]$res.StatusCode) $($reader.ReadToEnd())"
+  }
+  ```
+  With the backend stopped: `You cannot call a method on a null-valued expression.`
+- **Root Cause:** The model only handled HTTP errors. For 4xx/5xx, `WebException.Response` holds the
+  response. When nothing is listening (connection refused, DNS failure, timeout) there is no response,
+  so `$_.Exception.Response` is `$null` and `.GetResponseStream()` throws inside the `catch`. That
+  second error hides the real cause ("Unable to connect to the remote server"). On Windows PowerShell 5.1
+  the error stream is often already read, so `$_.ErrorDetails.Message` is the reliable way to get the body.
+- **Corrected Diff:**
+  ```diff
+    } catch {
+        $res = $_.Exception.Response
+  -     $reader = New-Object System.IO.StreamReader($res.GetResponseStream())
+  -     "$([int]$res.StatusCode) $($reader.ReadToEnd())"
+  +     if (-not $res) { "ERR $($_.Exception.Message)"; return }
+  +     "$([int]$res.StatusCode) $($_.ErrorDetails.Message)"
+    }
+  ```
+- **Verification:** PowerShell 5.1.26100, nothing listening on `localhost:5999`, `GET /api/health`:
+  broken version → `You cannot call a method on a null-valued expression.`; fixed version →
+  `ERR Unable to connect to the remote server`. With the backend running, the fixed helper prints
+  `400 {"error":"Invalid id: must be a 24-char hex ObjectId"}` for `/api/v2/reels/abc/telemetry`,
+  `404 {"error":"Route not found: …"}` for an unknown route, and `200 {…"synthetic":true…}` for a valid reel id.
+
+### [AF-009] Chat bubble text fails contrast in the light theme: the "AA" colour never reached the text
+- **Date:** 2026-12-09
+- **Exercise:** HW3 task 2 (`ChatWorkspace`, "bubble contrast ≥ 4.5:1"; commit `d16be7a`)
+- **Pattern ID:** Other (not in Slide 29 Top 5)
+- **Tool / Model:** AI coding assistant (exact tool not recorded)
+- **Failure Prompt:** _(original prompt not recorded; reconstructed from the task row)_
+  > Add the ChatWorkspace drawer with `aria-expanded`; bubble contrast ≥ 4.5:1 in both themes; 44×44px targets.
+- **AI Output (broken):**
+  ```css
+  /* ===== WCAG 2.2 AA: contrast ≥ 4.5:1 text-to-bubble (fixed colours, both themes) ===== */
+  .chat-bubble {
+    background: #161f30;
+    color: #f8fafc; /* ≈ 16:1 on #161F30 */
+  }
+  .chat-bubble.chat-msg--own {
+    background: #1e3a5f;
+    border-color: #4cc2ff; /* text #F8FAFC ≈ 11:1 on #1E3A5F */
+  }
+  ```
+- **Root Cause:** The colour was set on the `<li>` and the model assumed the message text inherits it.
+  It does not: `<p class="chat-msg__text">` matches `.tab-panel p { color: var(--text-muted) }` in
+  `index.css`, a direct rule that beats any inherited colour. The bubble background is fixed dark in both
+  themes, but `--text-muted` switches from `#9aa7b4` (dark theme) to `#57606a` (light theme). Measured on
+  production: dark 6.73:1 (other) / 4.69:1 (own); **light 2.58:1 (other) / 1.80:1 (own) → fails AA**.
+  The ratios in the comments were written without measuring the rendered text. Lighthouse (100) missed
+  it because it only audits the signed-out landing page in the default theme.
+- **Corrected Diff:** (`src/styles/ChatWorkspace.css`)
+  ```diff
+  + .chat-bubble .chat-msg__text {
+  +   color: #f8fafc;
+  + }
+  ```
+- **Verification:** `node scripts/verify/hw3.mjs workspace` measures computed text/background colours in
+  the dark theme, then again after clicking the theme toggle. Production before the fix (current Vercel
+  build): FAIL, light 2.58:1 / 1.80:1 (`evidence/hw3-chat-workspace-prod.png`). Local dev with the fix
+  (`HW3_WEB_URL=http://localhost:5173/`): PASS, nothing below 4.5:1 in either theme, minimum 6.39:1
+  (`evidence/hw3-chat-workspace-local.png`). Production passes only after this change is deployed.
