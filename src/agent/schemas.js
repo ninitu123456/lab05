@@ -1,0 +1,25 @@
+import { z } from 'zod';
+
+const objectId = z.string().regex(/^[a-f0-9]{24}$/, 'must be a 24-char hex id');
+
+// .strict(): unknown keys are REJECTED (agents cannot smuggle extra fields)
+export const queryEvidenceTelemetryInput = z
+  .object({ reelId: objectId.describe('Reel _id to inspect') })
+  .strict();
+
+/** Zod → plain JSON Schema for WebMCP `inputSchema` (single source of truth for validation + docs) */
+export function toInputSchema(schema) {
+  const jsonSchema = z.toJSONSchema(schema);
+  delete jsonSchema.$schema; // WebMCP inputSchema is a plain JSON Schema object
+  return jsonSchema;
+}
+
+/** Validate agent input BEFORE any work; readable error for the agent on failure */
+export function parseInput(schema, input) {
+  const result = schema.safeParse(input ?? {});
+  if (!result.success) {
+    const issues = result.error.issues.map((i) => `${i.path.join('.') || 'input'}: ${i.message}`).join('; ');
+    throw new Error(`Invalid input — ${issues}`);
+  }
+  return result.data;
+}

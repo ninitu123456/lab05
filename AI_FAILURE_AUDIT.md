@@ -173,3 +173,34 @@ Copy this template for each incident:
 - **Verification:** `npm run verify:evidence` → 1.1-A: after a wheel burst exactly 1 video plays and it is
   the visible reel (max 1 playing at any 30 ms sample); 1.1-B 60.0 fps; 1.1-C CLS 0
   (`evidence/ex1.1-*.png`). Before the fix the same script timed out waiting for any video to play.
+
+### [AF-006] App imports a WebMCP hook file that never existed
+- **Date:** 2026-12-09
+- **Exercise:** 3.2 (sendSupportMessage registration) while wiring the new `useAgentToolkit`
+- **Pattern ID:** Other (not in Slide 29 Top 5)
+- **Tool / Model:** AI coding assistant (uncommitted working-copy edit; exact tool not recorded)
+- **Failure Prompt:** _(original prompt not recorded; reconstructed from the uncommitted diff)_
+  > Register the agent toolkit (`useAgentToolkit` from `src/agent/webmcpRegistry.js`) in `App.jsx`.
+- **AI Output (broken):**
+  ```js
+  import { useWebMcpChatTools } from './hooks/useWebMcpChatTools.js'; // file does not exist
+  // ...
+  useWebMcpChatTools();
+  ```
+  Vite: `Failed to resolve import "./hooks/useWebMcpChatTools.js" from "src/App.jsx"`.
+- **Root Cause:** While adding `useAgentToolkit`, the edit also renamed the existing
+  `useSupportMcp` import to a made-up `useWebMcpChatTools` without creating that file. The file was
+  never in git (`git log --all -- "*useWebMcpChatTools*"` → empty; no delete/rename in
+  `git log --all --diff-filter=DR`). `sendSupportMessage` still lives in `src/hooks/useSupportMcp.js`
+  (commit `5fe950e`).
+- **Corrected Diff:**
+  ```diff
+  - import { useWebMcpChatTools } from './hooks/useWebMcpChatTools.js';
+  + import { useSupportMcp } from './hooks/useSupportMcp.js';
+  ...
+  -   useWebMcpChatTools();
+  +   useSupportMcp();
+  ```
+- **Verification:** `npm run lint` (oxlint) exit 0; `npm run build` ✓ 179 modules; `npm run dev`
+  loads with no `vite-error-overlay`; in the browser `__webmcp.list()` →
+  `["searchEvidenceClips", "sendSupportMessage", "queryEvidenceTelemetry"]`.
