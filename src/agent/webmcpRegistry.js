@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { registerTool } from '../lib/webmcp.js';
-import { queryEvidenceTelemetryInput, toInputSchema, parseInput } from './schemas.js';
+import { queryEvidenceTelemetryInput, compareBanTimelineInput, toInputSchema, parseInput } from './schemas.js';
 import { fetchTelemetry } from './telemetryTools.js';
+import { queryBanLog } from './banTimelineTool.js';
 
 /**
  * Homework 2 — typed WebMCP toolkit (Slide 31).
@@ -19,6 +20,15 @@ export function useAgentToolkit() {
         readOnlyHint: true,
         annotations: { readOnlyHint: true },
         execute: async (input) => fetchTelemetry(parseInput(queryEvidenceTelemetryInput, input).reelId),
+      }),
+      registerTool({
+        name: 'compareBanTimeline',
+        description:
+          'Compares the sourced official ban timeline against the 60fps handcam POV clip timestamps of the reel’s player.',
+        inputSchema: toInputSchema(compareBanTimelineInput),
+        readOnlyHint: true,
+        annotations: { readOnlyHint: true },
+        execute: async (input) => queryBanLog(parseInput(compareBanTimelineInput, input).reelId),
       }),
     ];
     return () => cleanups.forEach((unregister) => unregister());

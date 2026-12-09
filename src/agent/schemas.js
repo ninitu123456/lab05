@@ -7,6 +7,10 @@ export const queryEvidenceTelemetryInput = z
   .object({ reelId: objectId.describe('Reel _id to inspect') })
   .strict();
 
+export const compareBanTimelineInput = z
+  .object({ reelId: objectId.describe('Reel _id whose player is compared against the ban timeline') })
+  .strict();
+
 /** Zod → plain JSON Schema for WebMCP `inputSchema` (single source of truth for validation + docs) */
 export function toInputSchema(schema) {
   const jsonSchema = z.toJSONSchema(schema);
