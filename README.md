@@ -1,16 +1,26 @@
-# React + Vite
+# #JusticeForHimassTanVuu — Evidence Dashboard (UIT S3T Lab 5)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Real-time & agentic web lab: React 19 + Vite 8, Express 5 + Mongoose 8, MongoDB Change Streams,
+Pusher Channels, Firebase Auth (modular SDK), W3C WebMCP tools.
 
-Currently, two official plugins are available:
+## Live deployment
+- Frontend (Vercel): https://lab05-pi.vercel.app
+- Backend API (Railway): https://lab05-production.up.railway.app/api/health
+- Database: MongoDB Atlas M0 (replica set → Change Streams)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> Evidence clips and telemetry are **synthetic demo data** for a lab exercise. The case timeline cites published news sources.
 
-## React Compiler
+## Run locally
+```bash
+npm install && cd server && npm install && cd ..
+cp .env.example .env                  # fill VITE_* keys
+cp server/.env.example server/.env    # fill server keys; local MongoDB must run as replica set rs0
+cd server && npm run seed && npm run dev   # terminal 1 → http://localhost:5000
+npm run dev                                # terminal 2 → http://localhost:5173
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Docs
+- Task breakdown: `TASK_DECOMPOSITION.md`
+- AI failure log: `AI_FAILURE_AUDIT.md`
+- Engineering rules: `project-rules.md`
+- Verification reports: `docs/verification/` · screenshots: `evidence/`
