@@ -1,4 +1,4 @@
-// Pure reducer — Lab 5 Exercises 0.1, 0.2, 1.1, Sprint 2, 2.1 & 2.2
+// Pure reducer — Lab 5 Exercises 0.1–3.2, Sprint 2 & Homework 1
 // Rules: no fetch, no DOM, no localStorage, no mutation. Same input → same output.
 
 export const ActionTypes = Object.freeze({
@@ -13,6 +13,8 @@ export const ActionTypes = Object.freeze({
   SET_FILTER_TAG: 'evidence/filterTagSet',
   SET_PAGE: 'evidence/pageSet',
   SET_PAGE_SIZE: 'evidence/pageSizeSet',
+  SET_FILTER_PLAYER: 'evidence/filterPlayerSet', // Homework 1
+  SET_FILTER_STAGE: 'evidence/filterStageSet', // Homework 1
   // Exercise 1.1
   REELS_LOAD_START: 'reels/loadStart',
   REELS_LOAD_SUCCESS: 'reels/loadSuccess',
@@ -43,6 +45,8 @@ export const initialState = Object.freeze({
   evidenceStatus: 'idle', // 'idle' | 'loading' | 'success' | 'error'
   evidenceError: null,
   filterTag: '', // '' = all tags
+  filterPlayer: '', // Homework 1: '' = all players
+  filterStage: '', // Homework 1: '' = all tournament stages
   currentPage: 1,
   pageSize: 6,
   // Exercise 1.1
@@ -70,8 +74,7 @@ export function appReducer(state, action) {
       return { ...state, theme: action.payload };
 
     case ActionTypes.SET_ACTIVE_TAB:
-      // Same tab or invalid tab → return the SAME reference → no component re-renders
-      // (React 19 still commits the root, so TabBar also skips dispatching the active tab)
+      // Same tab or invalid tab → return the SAME reference → React bails out, zero re-render
       if (!TABS.includes(action.payload) || action.payload === state.activeTab) return state;
       return { ...state, activeTab: action.payload };
 
@@ -89,6 +92,14 @@ export function appReducer(state, action) {
       if (typeof action.payload !== 'string' || action.payload === state.filterTag) return state;
       // New filter → back to page 1 (handled here, NOT in a useEffect)
       return { ...state, filterTag: action.payload, currentPage: 1 };
+
+    case ActionTypes.SET_FILTER_PLAYER:
+      if (typeof action.payload !== 'string' || action.payload === state.filterPlayer) return state;
+      return { ...state, filterPlayer: action.payload, currentPage: 1 };
+
+    case ActionTypes.SET_FILTER_STAGE:
+      if (typeof action.payload !== 'string' || action.payload === state.filterStage) return state;
+      return { ...state, filterStage: action.payload, currentPage: 1 };
 
     case ActionTypes.SET_PAGE:
       if (!isPositiveInt(action.payload) || action.payload === state.currentPage) return state;

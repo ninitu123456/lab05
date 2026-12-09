@@ -1,20 +1,21 @@
 import { useMemo } from 'react';
 import { useAppState } from '../context/useAppContext.js';
 import { getPageWindow } from '../utils/paginate.js';
-import { filterByTag } from '../utils/evidence.js';
+import { filterEvidence } from '../utils/evidence.js';
 import EvidenceCard from './EvidenceCard.jsx';
 
 export default function EvidenceGrid() {
-  const { evidenceList, evidenceStatus, evidenceError, filterTag, currentPage, pageSize } = useAppState();
+  const { evidenceList, evidenceStatus, evidenceError, filterTag, filterPlayer, filterStage, currentPage, pageSize } =
+    useAppState();
 
-  // ===== Pure derived pagination: ZERO secondary useEffect, ZERO local useState =====
-  const filtered = useMemo(() => filterByTag(evidenceList, filterTag), [evidenceList, filterTag]);
-
+  // ===== Pure derived filtering + pagination: ZERO secondary useEffect =====
+  const filtered = useMemo(
+    () => filterEvidence(evidenceList, { tag: filterTag, player: filterPlayer, stage: filterStage }),
+    [evidenceList, filterTag, filterPlayer, filterStage],
+  );
   const { start, end } = getPageWindow(filtered.length, currentPage, pageSize);
-
   const paginated = useMemo(() => filtered.slice(start, end), [filtered, start, end]);
 
-  // Hooks above, early returns below (Rules of Hooks)
   if (evidenceStatus === 'idle' || evidenceStatus === 'loading') {
     return <p role="status" className="evidence-status">Loading evidence…</p>;
   }
@@ -26,7 +27,7 @@ export default function EvidenceGrid() {
     );
   }
   if (filtered.length === 0) {
-    return <p role="status" className="evidence-status">No evidence matches this filter.</p>;
+    return <p role="status" className="evidence-status">No evidence matches these filters.</p>;
   }
 
   return (

@@ -1,17 +1,17 @@
 import { useMemo } from 'react';
 import { useAppState, useAppDispatch } from '../context/useAppContext.js';
 import { ActionTypes } from '../context/appReducer.js';
-import { filterByTag } from '../utils/evidence.js';
+import { filterEvidence } from '../utils/evidence.js';
 import { getPageWindow } from '../utils/paginate.js';
 
 export default function Pagination() {
-  const { evidenceList, evidenceStatus, filterTag, currentPage, pageSize } = useAppState();
+  const { evidenceList, evidenceStatus, filterTag, filterPlayer, filterStage, currentPage, pageSize } = useAppState();
   const dispatch = useAppDispatch();
 
   // Derived during render — totalPages is NEVER stored in state
   const totalItems = useMemo(
-    () => filterByTag(evidenceList, filterTag).length,
-    [evidenceList, filterTag],
+    () => filterEvidence(evidenceList, { tag: filterTag, player: filterPlayer, stage: filterStage }).length,
+    [evidenceList, filterTag, filterPlayer, filterStage],
   );
   const { totalPages, page, start } = getPageWindow(totalItems, currentPage, pageSize);
 
@@ -27,13 +27,7 @@ export default function Pagination() {
         Showing {start + 1}–{lastShown} of {totalItems}
       </p>
       <div className="pagination__controls">
-        <button
-          type="button"
-          className="pagination__btn"
-          onClick={() => goTo(page - 1)}
-          disabled={page === 1}
-          aria-label="Previous page"
-        >
+        <button type="button" className="pagination__btn" onClick={() => goTo(page - 1)} disabled={page === 1} aria-label="Previous page">
           ‹
         </button>
         {pages.map((n) => (
@@ -48,13 +42,7 @@ export default function Pagination() {
             {n}
           </button>
         ))}
-        <button
-          type="button"
-          className="pagination__btn"
-          onClick={() => goTo(page + 1)}
-          disabled={page === totalPages}
-          aria-label="Next page"
-        >
+        <button type="button" className="pagination__btn" onClick={() => goTo(page + 1)} disabled={page === totalPages} aria-label="Next page">
           ›
         </button>
       </div>
