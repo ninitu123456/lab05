@@ -6,6 +6,7 @@
     "src": "/videos/reel-1.mp4",
     "durationSec": 8,
     "endorsements": 0,
+    "hud": { "fps": 60.0, "verticalRecoilDeg": 14.2, "syncOffsetMs": 0, "zone": "SEA" },
     "telemetry": ["FPS 144", "Ping 28 ms", "Input lag 3.9 ms", "APM 212", "Recoil Δ 0.42°", "Handcam sync ✓"]
   },
   {
@@ -15,6 +16,7 @@
     "src": "/videos/reel-2.mp4",
     "durationSec": 8,
     "endorsements": 0,
+    "hud": { "fps": 59.6, "verticalRecoilDeg": 13.8, "syncOffsetMs": 4, "zone": "SEA" },
     "telemetry": ["FPS 165", "Ping 31 ms", "Input lag 4.2 ms", "APM 198", "Recoil Δ 0.38°", "Handcam sync ✓"]
   },
   {
@@ -24,6 +26,7 @@
     "src": "/videos/reel-3.mp4",
     "durationSec": 8,
     "endorsements": 0,
+    "hud": { "fps": 57.2, "verticalRecoilDeg": 15.1, "syncOffsetMs": 18, "zone": "KR" },
     "telemetry": ["FPS 144", "Ping 26 ms", "Input lag 3.7 ms", "APM 225", "Recoil Δ 0.45°", "Handcam sync ✓"]
   },
   {
@@ -33,6 +36,7 @@
     "src": "/videos/reel-4.mp4",
     "durationSec": 8,
     "endorsements": 0,
+    "hud": { "fps": 54.1, "verticalRecoilDeg": 16.4, "syncOffsetMs": 42, "zone": "SEA" },
     "telemetry": ["FPS 165", "Ping 33 ms", "Input lag 4.0 ms", "APM 204", "Recoil Δ 0.40°", "Handcam sync ✓"]
   }
 ]

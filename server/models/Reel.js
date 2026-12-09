@@ -38,6 +38,13 @@ const reelSchema = new Schema(
       min: [0, 'endorsements cannot be negative'],
       validate: { validator: Number.isInteger, message: 'endorsements must be an integer' },
     },
+    // Homework 1 — Recoil Telemetry HUD metrics (demo/synthetic values in seed data)
+    hud: {
+      fps: { type: Number, min: 0, max: 240, default: 60 },
+      verticalRecoilDeg: { type: Number, min: 0, max: 90, default: 0 },
+      syncOffsetMs: { type: Number, min: -1000, max: 1000, default: 0 },
+      zone: { type: String, enum: ['SEA', 'KR', 'CN', 'EU', 'NA'], default: 'SEA' },
+    },
     telemetry: {
       type: [{ type: String, trim: true, maxlength: 40 }],
       default: [],

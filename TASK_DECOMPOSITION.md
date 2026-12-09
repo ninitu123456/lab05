@@ -88,3 +88,11 @@ Status: ⬜ todo · 🟨 in progress · ✅ done
 | 2 | `sendSupportMessage` + `llms.txt` | `requestUserInteraction` before mutation; cancel = no request; input validated; `/llms.txt` published | ✅ |
 
 Note: project never used `styled-components` / `phosphor-react` (native CSS + text glyphs), so the "React 9 package refactor" has nothing to replace.
+
+
+## Homework 1 — Telemetry Reels Platform & Idempotent Signatures
+| # | Task | Acceptance Criteria | Status |
+|---|------|---------------------|--------|
+| 1 | `AppealSignature` + `POST /api/v2/reels/:id/signatures` | Compound unique `{ reelId, voterHash }`; insert + `$inc` in one transaction; duplicate → 409, counter unchanged; no token → 401 | ✅ |
+| 2 | `RecoilTelemetryHud` + sign button | fps / verticalRecoilDeg / syncOffsetMs; NOMINAL ≥59.4, MARGINAL ≥55, DESYNC <55; `aria-pressed`; data labelled synthetic | ⬜ |
+| 3 | Player/stage filters + case timeline + verification | Derived filtering (no extra effect); AbortController; sourced Sept 23, 2026 ban timeline | ⬜ |

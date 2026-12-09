@@ -35,3 +35,8 @@
 ## AI Usage
 - "Generate with AI. Verify with Engineering."
 - Any AI output matching a pattern in `AI_FAILURE_AUDIT.md` is logged there immediately.
+
+
+## Design decisions
+- Appeal `voterHash = sha256(SIGNATURE_SALT + uid)` instead of Slide 30's `sha256(ip + uid)`:
+  IPs change (Wi-Fi ↔ 4G), which would let one user sign twice and break idempotency.
