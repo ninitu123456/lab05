@@ -22,7 +22,7 @@ Measured with `page.on('websocket')` + `framereceived` (app key masked in the re
 
 (In dev, StrictMode's mount→unmount→mount opens one extra socket that closes after ~8 ms — proof that teardown runs.)
 
-![Single WebSocket](../../evidence/ex2.1-single-websocket.png)
+![Single WebSocket](../../evidence/exercises/ex2.1/01-single-websocket.png)
 
 ## Room switch
-Appeal → Telemetry: old socket closed, exactly one new socket open, message list reset → ✅ PASS (same report).
+Appeal → Hẹn Hò Nhưng Không Yêu (`henho`, replaced the old Telemetry room in HW3): old socket closed, exactly one new socket open, message list reset → ✅ PASS (same report).

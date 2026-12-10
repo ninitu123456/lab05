@@ -17,18 +17,15 @@
 // Override targets with HW3_WEB_URL / HW3_API_URL. Run a subset: node scripts/verify/hw3.mjs lighthouse websocket token
 
 import { spawn } from 'node:child_process';
-import { readFileSync, mkdirSync, existsSync } from 'node:fs';
-import os from 'node:os';
+import { readFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseEnv } from 'node:util';
-import { chromium } from 'playwright';
+import { pathToFileURL } from 'node:url';
+import {
+  ROOT, SERVER_DIR, EVIDENCE_DIR, readEnv, mask, esc, sleep, run, table, pre, code, img,
+  createReporter, launchBrowser,
+} from './lib/kit.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SERVER_DIR = path.join(ROOT, 'server');
-const OUT_DIR = path.join(ROOT, 'evidence');
-const REPORT_DIR = path.join(OUT_DIR, 'reports');
-const SCRIPT_NAME = 'scripts/verify/hw3.mjs';
+const REPORT_DIR = path.join(EVIDENCE_DIR, 'reports');
 const WEB_URL = process.env.HW3_WEB_URL ?? 'https://lab05-pi.vercel.app/';
 const API_URL = process.env.HW3_API_URL ?? 'https://lab05-production.up.railway.app';
 const BURST_COUNT = 20;
@@ -36,113 +33,67 @@ const IS_LOCAL = /localhost|127\.0\.0\.1/.test(WEB_URL);
 const shotName = (base) => (IS_LOCAL ? base.replace('-prod.png', '-local.png') : base);
 const LH_MIN = 95;
 
-// ---------------------------------------------------------------------------
-// Secret masking
-// ---------------------------------------------------------------------------
-const readEnv = (p) => (existsSync(p) ? parseEnv(readFileSync(p, 'utf8')) : {});
-const SECRET_VALUES = Object.entries({ ...readEnv(path.join(ROOT, '.env')), ...readEnv(path.join(SERVER_DIR, '.env')) })
-  .filter(([k, v]) => /KEY|SECRET|APP_ID|TOKEN|PROJECT_ID|AUTH_DOMAIN|URI|SALT/.test(k) && v && v.length >= 6)
-  .map(([, v]) => v)
-  .sort((a, b) => b.length - a.length);
-const mask = (input) => {
-  let s = String(input);
-  for (const v of SECRET_VALUES) s = s.split(v).join('•••');
-  return s
-    .replace(/\/app\/[^/?\s]+/g, '/app/•••')
-    .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<JWT •••>')
-    .replace(/mongodb(\+srv)?:\/\/[^\s'"]+/g, 'mongodb://•••');
-};
-const log = (...a) => console.log(mask(a.join(' ')));
-const esc = (s) => mask(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-const runStartedAt = new Date();
-const stamp = runStartedAt.toLocaleString('sv-SE');
-const results = [];
-const record = (id, label, pass, detail) => {
-  results.push({ id, label, pass, detail: mask(detail) });
-  log(`${pass ? 'PASS' : 'FAIL'}  ${id}  ${label}  ${detail}`);
-};
-
-/** Runs a shell command, captures stdout+stderr (masked) */
-function run(cmd, cwd = ROOT) {
-  return new Promise((resolve) => {
-    const child = spawn(cmd, { cwd, shell: true, stdio: ['ignore', 'pipe', 'pipe'] });
-    let out = '';
-    child.stdout.on('data', (d) => (out += d));
-    child.stderr.on('data', (d) => (out += d));
-    child.on('close', (code) => resolve({ code, out: mask(out.replace(/\r(?!\n)/g, '\n')) }));
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Report pages
-// ---------------------------------------------------------------------------
 let browser;
 let browserLabel = 'unknown';
-const table = (columns, rows) =>
-  `<table><thead><tr>${columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows
-    .map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`)
-    .join('')}</tbody></table>`;
-const pre = (text) => `<pre>${esc(text)}</pre>`;
-const code = (s) => `<code>${esc(s)}</code>`;
-const img = (buf, caption) =>
-  `<figure><img src="data:image/png;base64,${buf.toString('base64')}"><figcaption>${esc(caption)}</figcaption></figure>`;
+const R = createReporter({
+  scriptName: 'scripts/verify/hw3.mjs',
+  meta: () => [
+    ['Browser', browserLabel],
+    ['Frontend', `${WEB_URL} (${IS_LOCAL ? 'local' : 'Vercel, production build'})`],
+    ['Backend', `${API_URL} (${/localhost/.test(API_URL) ? 'local' : 'Railway'})`],
+  ],
+});
+const { record } = R;
+const shootReport = (file, spec) => R.shootReport(browser, file, spec);
+const scenario = (file, id, label, fn) => R.scenario(browser, file, id, label, fn);
 
-function reportHtml({ title, subtitle, steps = [], sections = [], verdicts, notes = [] }) {
-  const overall = verdicts.every((v) => v.pass);
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
-  body{margin:0;padding:28px 32px;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:#fff;color:#1b1f24}
-  h1{font-size:22px;margin:0 0 4px} h2{font-size:15px;margin:18px 0 8px} .sub{color:#57606a;margin:0 0 14px}
-  .banner{font-size:15px;font-weight:700;padding:8px 14px;border-radius:8px;margin:0 0 14px;display:inline-block}
-  .meta{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;font-size:13px;background:#f6f8fa;
-        border:1px solid #d0d7de;border-radius:8px;padding:10px 14px;margin-bottom:14px} .meta b{color:#57606a}
-  ol{margin:0 0 12px;padding-left:20px}
-  table{border-collapse:collapse;width:100%;font-size:13px;margin-bottom:10px}
-  th,td{border:1px solid #d0d7de;padding:5px 9px;text-align:left;vertical-align:top} th{background:#f6f8fa}
-  code{font:12px Consolas,monospace;background:#eff1f3;padding:1px 4px;border-radius:4px}
-  pre{font:12px/1.45 Consolas,monospace;background:#0d1117;color:#e6edf3;padding:12px 14px;border-radius:8px;white-space:pre-wrap;margin:0 0 10px}
-  figure{margin:0 0 10px} figure img{max-width:100%;border:1px solid #d0d7de;border-radius:6px;display:block}
-  figcaption{font-size:12px;color:#57606a;margin-top:4px}
-  .verdict{font-size:15px;font-weight:600;padding:8px 14px;border-radius:8px;margin:6px 0}
-  .PASS{background:#dafbe1;color:#116329;border:1px solid #4ac26b} .FAIL{background:#ffebe9;color:#a40e26;border:1px solid #ff8182}
-  .ok{color:#116329;font-weight:600} .notes{color:#57606a;font-size:12.5px}
-  footer{margin-top:16px;color:#57606a;font-size:12px;border-top:1px solid #d0d7de;padding-top:8px}
-</style></head><body>
-<h1>${esc(title)}</h1><p class="sub">${esc(subtitle)}</p>
-<div class="banner ${overall ? 'PASS' : 'FAIL'}">Overall: ${overall ? 'PASS' : 'FAIL'}</div>
-<div class="meta"><b>Run at</b><span>${esc(stamp)} (${esc(runStartedAt.toISOString())})</span>
-<b>Browser</b><span>${esc(browserLabel)}</span><b>Frontend</b><span>${esc(WEB_URL)} (${IS_LOCAL ? 'local' : 'Vercel, production build'})</span>
-<b>Backend</b><span>${esc(API_URL)} (Railway)</span></div>
-${steps.length ? `<h2>Steps</h2><ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>` : ''}
-${sections.map((s) => `<h2>${esc(s.heading)}</h2>${s.html}`).join('')}
-<h2>Verdicts</h2>
-${verdicts.map((v) => `<div class="verdict ${v.pass ? 'PASS' : 'FAIL'}">${esc(v.text)} → ${v.pass ? 'PASS' : 'FAIL'}</div>`).join('')}
-${notes.map((n) => `<p class="notes">${n}</p>`).join('')}
-<footer>Generated by ${esc(SCRIPT_NAME)} via Playwright — ${esc(stamp)} · ${esc(os.version())} ${esc(os.release())}</footer>
-</body></html>`;
-}
+// ===========================================================================
+// 0. The app itself on production (Vercel frontend + Railway backend + Atlas)
+// ===========================================================================
+async function appOnProduction() {
+  const file = 'hw3-app-production.png';
+  await scenario(file, 'HW3-0', 'HW3 — app live on production', async () => {
+    const health = await run(`curl.exe -s -i ${API_URL}/api/health`);
+    const healthJson = JSON.parse(health.out.slice(health.out.indexOf('{')));
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    try {
+      await page.goto(WEB_URL, { waitUntil: 'load' });
+      await page.getByRole('button', { name: 'Continue as guest' }).click({ timeout: 20_000 });
+      await page.locator('.auth-bar__user').waitFor({ timeout: 30_000 });
+      const who = (await page.locator('.auth-bar__user').innerText()).trim();
+      await page.locator('.hud-overlay-canvas').first().waitFor({ timeout: 20_000 });
+      const reelsShot = await page.screenshot();
+      await page.click('#tab-evidence');
+      await page.locator('.evidence-card').first().waitFor({ timeout: 20_000 });
+      const evidenceShot = await page.screenshot();
+      await page.click('#tab-chat');
+      await page.locator('.chat__status', { hasText: 'Live' }).waitFor({ timeout: 30_000 });
+      await page.locator('.chat-msg').first().waitFor({ timeout: 10_000 }).catch(() => {}); // history arrives after "Live"
+      const chatShot = await page.screenshot();
+      const reels = await page.evaluate(async (api) => (await (await fetch(`${api}/api/v2/reels`)).json()).length, API_URL);
 
-async function shootReport(file, spec) {
-  const page = await browser.newPage({ viewport: { width: 1100, height: 700 } });
-  await page.setContent(reportHtml(spec), { waitUntil: 'load' });
-  await page.screenshot({ path: path.join(OUT_DIR, file), fullPage: true });
-  await page.close();
-  log(`[shot] evidence/${file}`);
-}
-
-async function scenario(file, id, label, fn) {
-  try {
-    await fn();
-  } catch (err) {
-    record(id, label, false, `exception: ${err.message}`);
-    await shootReport(file, {
-      title: label,
-      subtitle: 'Scenario crashed before it could finish',
-      sections: [{ heading: 'Error', html: pre(err.stack ?? String(err)) }],
-      verdicts: [{ text: 'Scenario completed without error', pass: false }],
-    });
-  }
+      const pass = healthJson.status === 'ok' && healthJson.db === 'up' && reels > 0;
+      record('HW3-0', 'Frontend, backend and database live', pass,
+        `health=${healthJson.status}/db ${healthJson.db}, reels from API=${reels}, guest=${who}`);
+      await shootReport(file, {
+        title: 'Homework 3 — the app running on production',
+        subtitle: 'Vercel frontend → Railway backend → MongoDB Atlas; signed in with "Continue as guest" (Firebase anonymous auth)',
+        sections: [
+          { heading: `curl.exe -s -i ${API_URL}/api/health`, html: pre(health.out.trim()) },
+          { heading: `Reels tab (${who})`, html: img(reelsShot, `${WEB_URL} — Reels`) },
+          { heading: 'Evidence tab', html: img(evidenceShot, `${WEB_URL} — Evidence`) },
+          { heading: 'Chat tab (status Live)', html: img(chatShot, `${WEB_URL} — Chat`) },
+        ],
+        verdicts: [
+          { text: `Backend health ${healthJson.status}, database ${healthJson.db}`, pass: healthJson.status === 'ok' && healthJson.db === 'up' },
+          { text: `Frontend loads ${reels} reels from the Railway API and connects to chat`, pass: reels > 0 },
+        ],
+      });
+    } finally {
+      await context.close();
+    }
+  });
 }
 
 // ===========================================================================
@@ -594,18 +545,15 @@ async function secrets() {
 // ===========================================================================
 async function main() {
   mkdirSync(REPORT_DIR, { recursive: true });
-  browser = await chromium.launch();
-  browserLabel = `Chromium ${browser.version()} (Playwright, headless)`;
+  ({ browser, label: browserLabel } = await launchBrowser());
   try {
-    const steps = { lighthouse, websocket: singleWebSocket, token: tokenGuard, workspace, cors, secrets };
+    const steps = { app: appOnProduction, lighthouse, websocket: singleWebSocket, token: tokenGuard, workspace, cors, secrets };
     const picked = process.argv.slice(2).filter((a) => a in steps);
     for (const name of picked.length ? picked : Object.keys(steps)) await steps[name]();
   } finally {
     await browser.close();
   }
-  const failed = results.filter((r) => !r.pass);
-  console.log(`\n${results.length - failed.length}/${results.length} HW3 checks PASSED`);
-  process.exitCode = failed.length ? 1 : 0;
+  R.summary('HW3');
 }
 
 await main();

@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import { chromium } from 'playwright';
+import { evidencePath, evidenceRel, LOCAL_WEB_ENV } from './lib/kit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SERVER_DIR = path.join(ROOT, 'server');
@@ -87,8 +88,8 @@ const backendUp = async () => {
 };
 const webUp = async () => (await fetch(WEB_URL)).ok;
 
-function startProcess(cwd, cmd, tag) {
-  const child = spawn(cmd, { cwd, shell: true, stdio: ['ignore', 'pipe', 'pipe'] });
+function startProcess(cwd, cmd, tag, env = process.env) {
+  const child = spawn(cmd, { cwd, shell: true, env, stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.on('data', (d) => process.stdout.write(mask(`[${tag}] ${d}`)));
   child.stderr.on('data', (d) => process.stderr.write(mask(`[${tag}] ${d}`)));
   return child;
@@ -114,7 +115,7 @@ async function ensureServers() {
   } else log(`[api] reusing backend at ${API_URL}`);
   if (!(await webUp().catch(() => false))) {
     log('[web] starting vite: npm run dev …');
-    started.push(['web', startProcess(ROOT, `npm run dev -- --port ${WEB_PORT} --strictPort`, 'web')]);
+    started.push(['web', startProcess(ROOT, `npm run dev -- --port ${WEB_PORT} --strictPort`, 'web', LOCAL_WEB_ENV)]);
     await waitFor(webUp, 60_000, 'Vite dev server');
   } else log(`[web] reusing dev server at ${WEB_URL}`);
   return started;
@@ -191,9 +192,9 @@ let browser;
 async function shootReport(file, spec) {
   const page = await browser.newPage({ viewport: { width: 1100, height: 700 } });
   await page.setContent(reportHtml(spec), { waitUntil: 'load' });
-  await page.screenshot({ path: path.join(OUT_DIR, file), fullPage: true });
+  await page.screenshot({ path: evidencePath(file), fullPage: true });
   await page.close();
-  log(`[shot] evidence/${file}`);
+  log(`[shot] ${evidenceRel(file)}`);
 }
 
 /** Runs one scenario; any exception still produces a FAIL report image for that file */
@@ -690,9 +691,9 @@ async function ex21() {
       const carrier = openAfter[0];
       const shot = await page.screenshot();
 
-      // Room switch: Appeal → Telemetry
+      // Room switch: Appeal → Hẹn Hò Nhưng Không Yêu (HW3 room)
       const beforeSwitch = new Set(openAfter);
-      await page.getByRole('button', { name: 'Telemetry Verification' }).click();
+      await page.getByRole('button', { name: 'Hẹn Hò Nhưng Không Yêu' }).click();
       await waitChatLive(page);
       await sleep(1500);
       const nowOpen = sockets.filter((s) => s.closed === null);
@@ -710,7 +711,7 @@ async function ex21() {
         steps: [
           `Load app, "Continue as guest" (${esc(who)}), open Chat (room Appeal), wait for status "Live". Open Pusher sockets: ${openBefore}.`,
           `Run ${code('npm run burst -- appeal 25 150')} in server/ (25 ${code('chat-message')} events via Pusher).`,
-          'Count frames per socket and rendered messages; then switch room to Telemetry.',
+          'Count frames per socket and rendered messages; then switch room to Hẹn Hò Nhưng Không Yêu.',
         ],
         sections: [
           {

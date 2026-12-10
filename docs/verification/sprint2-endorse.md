@@ -13,7 +13,7 @@
 | UI count | 622 → 632 (= DB) | ✅ PASS |
 | Displayed values (MutationObserver) | 623 → 624 → … → 632, never decreasing | ✅ PASS |
 
-![Endorse button](../../evidence/sprint2-endorse.png)
+![Endorse button](../../evidence/sprints/01-sprint2-endorse.png)
 
 ## B. UI matches DB after a parallel stress run
 `npm run stress -- <id> 100` from outside the browser, then one click in the UI.
@@ -24,4 +24,4 @@
 | DB after stress + 1 click | 733 (= 632 + 101) | ✅ PASS |
 | UI after 1 click | 733 (= DB) | ✅ PASS |
 
-![UI = DB after stress](../../evidence/sprint2-stress.png)
+![UI = DB after stress](../../evidence/sprints/02-sprint2-stress.png)

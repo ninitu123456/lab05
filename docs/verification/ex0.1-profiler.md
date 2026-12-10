@@ -18,7 +18,7 @@ server, runs the checks, regenerates the screenshots below and exits with code 1
 | `TabBar` | Renders (reads `activeTab`) | rendered in every commit | ✅ as expected |
 | `TabPanel` | Renders (reads `activeTab`) | rendered in every commit | ✅ as expected |
 
-![Render-commit report — tab switch: table of commits and the components rendered in each, ThemeToggle 0 times](../../evidence/ex0.1-profiler-tabs.png)
+![Render-commit report — tab switch: table of commits and the components rendered in each, ThemeToggle 0 times](../../evidence/exercises/ex0.1/01-profiler-tabs.png)
 
 ## Test B — Click the already-active tab (3×)
 Expected: reducer returns the same state reference → React bails out → **0 commits**.
@@ -32,7 +32,7 @@ Fixed (AI_FAILURE_AUDIT AF-002): React 19 does not bail out of `useReducer` befo
 the active tab used to commit the root 3× (0 component renders). `TabBar` now skips the dispatch when the
 clicked tab is already active.
 
-![Render-commit report — same tab: 0 commits](../../evidence/ex0.1-profiler-same-tab.png)
+![Render-commit report — same tab: 0 commits](../../evidence/exercises/ex0.1/02-profiler-same-tab.png)
 
 ## Test C — Toggle theme
 Not covered by `verify:ex0` (manual check).

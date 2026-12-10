@@ -24,5 +24,5 @@
 
 Both browsers sign in with "Continue as guest" (two different anonymous users); the Google popup is not automated.
 
-![Change stream](../../evidence/ex2.2-change-stream.png)
-![End-to-end](../../evidence/ex2.2-e2e.png)
+![Change stream](../../evidence/exercises/ex2.2/01-change-stream.png)
+![End-to-end](../../evidence/exercises/ex2.2/02-end-to-end-two-clients.png)

@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { evidencePath, evidenceRel, LOCAL_WEB_ENV } from './lib/kit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT_DIR = path.join(ROOT, 'evidence');
@@ -65,6 +66,7 @@ async function startDevServer() {
   const child = spawn(`npm run dev -- --port ${PORT} --strictPort`, {
     cwd: ROOT,
     shell: true,
+    env: LOCAL_WEB_ENV, // local API via the Vite proxy even if .env points at production
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   child.stdout.on('data', (d) => process.stdout.write(`[vite] ${d}`));
@@ -215,9 +217,9 @@ ${notes.map((n) => `<p class="notes">${n}</p>`).join('')}
 async function shootReport(browser, file, spec) {
   const page = await browser.newPage({ viewport: { width: 1100, height: 700 } });
   await page.setContent(reportHtml(spec), { waitUntil: 'load' });
-  await page.screenshot({ path: path.join(OUT_DIR, file), fullPage: true });
+  await page.screenshot({ path: evidencePath(file), fullPage: true });
   await page.close();
-  console.log(`[shot] evidence/${file}`);
+  console.log(`[shot] ${evidenceRel(file)}`);
 }
 
 const renderedCell = (rendered, highlight = []) =>
@@ -387,8 +389,8 @@ async function ex02Network(browser) {
   await page.locator('.evidence-grid').waitFor();
   await page.waitForLoadState('networkidle');
   await sleep(300);
-  await page.screenshot({ path: path.join(OUT_DIR, 'ex0.2-evidence-desktop.png') });
-  console.log('[shot] evidence/ex0.2-evidence-desktop.png');
+  await page.screenshot({ path: evidencePath('ex0.2-evidence-desktop.png') });
+  console.log(`[shot] ${evidenceRel('ex0.2-evidence-desktop.png')}`);
 
   const aborted = reqs.filter((r) => r.aborted).length;
   const ok = reqs.filter((r) => r.status === 200).length;
@@ -435,8 +437,8 @@ async function ex02Mobile(browser) {
     `scrollWidth=${m.scrollWidth}, innerWidth=${m.innerWidth}`);
   record('0.2-C2', 'Mobile 375px: evidence grid is 1 column', colCount === 1,
     `gridTemplateColumns="${m.columns}" → ${colCount} column(s)`);
-  await page.screenshot({ path: path.join(OUT_DIR, 'ex0.2-mobile.png'), fullPage: true });
-  console.log('[shot] evidence/ex0.2-mobile.png');
+  await page.screenshot({ path: evidencePath('ex0.2-mobile.png'), fullPage: true });
+  console.log(`[shot] ${evidenceRel('ex0.2-mobile.png')}`);
   await context.close();
 }
 

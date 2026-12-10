@@ -32,7 +32,7 @@
 | Final `endorsements` | **622** = 522 + 100 |
 | Elapsed | 151 ms |
 
-![Stress test](../../evidence/ex1.2-stress.png)
+![Stress test](../../evidence/exercises/ex1.2/01-stress-100-parallel-inc.png)
 
 ## Legacy vs atomic (race demo, 100 concurrent increments)
 | Strategy | Final | Lost updates |
@@ -47,4 +47,4 @@ The Compass UI is not automated: the report reads the same data with the MongoDB
 (`endorsements: 622`, BSON `double`), 0 non-numeric counters, 0 legacy `likes` fields, indexes, plus the
 captured `npm run race-demo` output.
 
-![Compass-equivalent DB report](../../evidence/ex1.2-compass.png)
+![Compass-equivalent DB report](../../evidence/exercises/ex1.2/02-compass-document.png)

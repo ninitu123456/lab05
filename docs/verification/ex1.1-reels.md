@@ -28,19 +28,19 @@ Mouse-wheel burst (8 wheels, 60 ms apart) over the feed, 30 ms sampler during th
 |-------|----------|--------|
 | Video states after the burst | `paused, paused, paused, PLAYING` (the PLAYING one is the fully visible reel) | ✅ PASS |
 | Max videos playing at the same time | 1 | ✅ PASS |
-![Rapid scroll](../../evidence/ex1.1-rapid-scroll.png)
+![Rapid scroll](../../evidence/exercises/ex1.1/01-rapid-scroll-single-playback.png)
 
 ## B. Frame rate
 rAF frame-time sampling + `PerformanceObserver('longtask')` (the DevTools Performance panel cannot be automated)
 while smooth-scrolling 0→3→0: **60.0 fps average, p95 16.9 ms, 0/324 frames > 25 ms, 0 long tasks** → ✅ PASS.
 
-![Performance](../../evidence/ex1.1-performance.png)
+![Performance](../../evidence/exercises/ex1.1/02-performance-fps.png)
 
 ## C. Cumulative Layout Shift
 `PerformanceObserver({ type: 'layout-shift', buffered: true })` at 412×823 (Lighthouse mobile size; Lighthouse
 itself is not run): **CLS = 0.0000 after load and after scrolling all reels, 0 shift entries** → ✅ PASS.
 
-![Lighthouse CLS](../../evidence/ex1.1-lighthouse-cls.png)
+![Lighthouse CLS](../../evidence/exercises/ex1.1/03-layout-shift-cls.png)
 
 ## D. Teardown
 Switching Reels → Evidence: `document.querySelectorAll('video').length === 0` (measured 0, shown in the rapid-scroll report) → ✅ PASS.

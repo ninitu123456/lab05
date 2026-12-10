@@ -20,11 +20,11 @@ Checked 2026-12-09 with `grep` over `src/`, `server/` (no `node_modules`), both 
 
 | ID | Shipped in code? | Guard |
 |----|------------------|-------|
-| 01 | No: no `useEffect` with `messages` in its deps, now or in history | `src/hooks/useRealtimeRoom.js` deps `[roomId, dispatch]`; teardown `unbind_all → unsubscribe → disconnect`; one socket over 20 messages on production (`evidence/hw3-single-websocket-prod.png`) |
+| 01 | No: no `useEffect` with `messages` in its deps, now or in history | `src/hooks/useRealtimeRoom.js` deps `[roomId, dispatch]`; teardown `unbind_all → unsubscribe → disconnect`; one socket over 20 messages on production (`evidence/homework-3/03-single-websocket-20-messages.png`) |
 | 02 | No: `firebase.initializeApp` / `firebase.auth()` appear only in a comment | `src/lib/firebase.js` modular `initializeApp` + `getAuth(app)` (Firebase 13) |
 | 03 | No: no Mongoose callbacks, no `useNewUrlParser` / `useUnifiedTopology` options | `server/config/db.js` `await mongoose.connect(uri)`; Express 5 forwards rejected async handlers to `errorHandler` |
 | 04 | No: none of `react-ticker`, `react-virtualized*`, `@material-ui/*`, `@mui/*` in either `package.json` | `src/styles/ticker.css` `@keyframes marquee` + `translate3d` (`TelemetryTicker`) |
-| 05 | No zero-consent mutation shipped. AF-004: the consent tool was marked done before it existed | `sendSupportMessage` posts only if `requestUserInteraction()` returns `true` (`src/hooks/useSupportMcp.js`); `draftCommunityAppeal` asks for consent through `src/agent/consent.js` and only stages a draft |
+| 05 | Partly. `draftCommunityAppeal` asked for consent, but its gate treated any answer except `false` as approval (AF-010, fixed: `=== true`). AF-004: the consent tool was marked done before it existed. | `sendSupportMessage` posts only if `requestUserInteraction()` returns `true` (`src/hooks/useSupportMcp.js`); `draftCommunityAppeal` goes through `src/agent/consent.js` (`answer === true`) and only stages a draft |
 
 ---
 
@@ -106,7 +106,7 @@ Copy this template for each incident:
   + };
   ```
 - **Verification:** `npm run verify:ex0` → 0.1-B "Clicking the active tab 3× produces 0 commits": commits=0 → PASS
-  (`evidence/ex0.1-profiler-same-tab.png`). Lint + build clean.
+  (`evidence/exercises/ex0.1/02-profiler-same-tab.png`). Lint + build clean.
 
 ### [AF-003] Composition panel without `memo` re-renders on every page change
 - **Date:** 2026-11-30
@@ -133,7 +133,7 @@ Copy this template for each incident:
   + export default memo(EvidencePanel);
   ```
 - **Verification:** `npm run verify:ex0` → 0.2-B "Page 1→2: App, ThemeToggle, EvidencePanel do not render":
-  EvidencePanel=0 → PASS (`evidence/ex0.2-profiler-page.png`). Lint + build clean.
+  EvidencePanel=0 → PASS (`evidence/exercises/ex0.2/03-profiler-page-change.png`). Lint + build clean.
 
 ### [AF-004] Ex 3.2 marked done but the consent-gated tool was never written
 - **Date:** 2026-11-30
@@ -158,7 +158,7 @@ Copy this template for each incident:
   + useSupportMcp();
   + // public/llms.txt (new)
   ```
-- **Verification:** `npm run verify:evidence` → `evidence/ex3.2-consent.png`: dismissed confirm → 0 POST
+- **Verification:** `npm run verify:evidence` → `evidence/exercises/ex3.2/01-send-support-message-consent.png`: dismissed confirm → 0 POST
   requests; accepted confirm → 1 POST (201) and the message arrives via Change Stream; invalid input →
   no dialog, no POST; `GET /llms.txt` → 200. Lint + build clean.
 
@@ -185,7 +185,7 @@ Copy this template for each incident:
   ```
 - **Verification:** `npm run verify:evidence` → 1.1-A: after a wheel burst exactly 1 video plays and it is
   the visible reel (max 1 playing at any 30 ms sample); 1.1-B 60.0 fps; 1.1-C CLS 0
-  (`evidence/ex1.1-*.png`). Before the fix the same script timed out waiting for any video to play.
+  (`evidence/exercises/ex1.1/`). Before the fix the same script timed out waiting for any video to play.
 
 ### [AF-006] App imports a WebMCP hook file that never existed
 - **Date:** 2026-12-09
@@ -321,7 +321,105 @@ Copy this template for each incident:
   + }
   ```
 - **Verification:** `node scripts/verify/hw3.mjs workspace` measures computed text/background colours in
-  the dark theme, then again after clicking the theme toggle. Production before the fix (current Vercel
-  build): FAIL, light 2.58:1 / 1.80:1 (`evidence/hw3-chat-workspace-prod.png`). Local dev with the fix
+  the dark theme, then again after clicking the theme toggle. Production before the fix: FAIL, light
+  2.58:1 / 1.80:1. Local dev with the fix
   (`HW3_WEB_URL=http://localhost:5173/`): PASS, nothing below 4.5:1 in either theme, minimum 6.39:1
-  (`evidence/hw3-chat-workspace-local.png`). Production passes only after this change is deployed.
+  (`evidence/homework-3/08-contrast-fix-local.png`). Production after deploying commit `eb57a4e`: PASS, minimum
+  6.39:1 in both themes (`evidence/homework-3/02-chat-workspace-drawer-wcag.png`).
+
+### [AF-010] `draftCommunityAppeal` consent gate fails open: any answer except `false` counts as approval
+- **Date:** 2026-12-10
+- **Exercise:** HW2 task 3 (`draftCommunityAppeal`, commit `1d6f93c`)
+- **Pattern ID:** 05 (Zero-Consent Mutation Exploit)
+- **Tool / Model:** AI coding assistant (exact tool not recorded)
+- **Failure Prompt:** _(original prompt not recorded; reconstructed from the task row)_
+  > Add `draftCommunityAppeal`: Zod strict → `requestUserInteraction` → stage only; readOnlyHint false.
+- **AI Output (broken):** (`src/agent/consent.js`)
+  ```js
+  const answer = await client.requestUserInteraction({ reason, type: 'confirm', prompt: reason });
+  return answer !== false;
+  ```
+- **Root Cause:** The gate tested for an explicit "no" and not for an explicit "yes". When the agent client
+  returns `undefined` (dismissed prompt, a client that does not implement the confirm type), `null`, an
+  object or a string, the draft was staged without approval: the gate fails open. The older
+  `sendSupportMessage` gate in the same repo already required `=== true`, so the two consent paths
+  behaved differently.
+- **Corrected Diff:**
+  ```diff
+  -    return answer !== false;
+  +    return answer === true; // undefined / null / any other value = no consent
+  ```
+- **Verification:** `requestConsent()` from HEAD and from the fix, called with the same scripted client:
+  old `undefined→true null→true "yes"→true {}→true`; new `undefined→false null→false "yes"→false
+  {}→false` (`true→true`, `false→false` in both). `node scripts/verify/hw2.mjs consent`: answers `false`,
+  `undefined`, `null`, `"yes"` and a client without `requestUserInteraction` → `Action canceled by user`,
+  nothing staged; `true` → one prompt, status `staged`, nothing posted
+  (`evidence/homework-2/02-draft-appeal-consent-and-staged.png`).
+
+### [AF-011] `llms.txt` advertises a chat room and a tool argument that do not exist
+- **Date:** 2026-12-10
+- **Exercise:** HW2 task 5 (`public/llms.txt`, commit `605ae10`) and HW3 task 1 (rooms, commit `0e77c39`)
+- **Pattern ID:** Other (not in Slide 29 Top 5)
+- **Tool / Model:** AI coding assistant (exact tool not recorded)
+- **Failure Prompt:** _(original prompt not recorded; reconstructed from the task rows)_
+  > Publish llms.txt listing every WebMCP tool with its input. / Replace the telemetry room with `henho` on client and server.
+- **AI Output (broken):**
+  ```text
+  - readChatRoom({ roomId: "appeal" | "telemetry", limit ≤ 50 })
+  - sendSupportMessage({ roomId, messageContent ≤ 1000 }) — MUTATING (posts to chat).
+  ```
+- **Root Cause:** Two drifts between the agent-facing doc and the code. (1) `605ae10` described
+  `sendSupportMessage` with `messageContent`, but the tool's schema (`src/hooks/useSupportMcp.js`) takes
+  `text`. An agent following llms.txt fails validation. (2) `0e77c39` renamed the second room to `henho`
+  in `CHAT_ROOMS` on client and server, but did not update llms.txt, so it still offered `"telemetry"`,
+  which the API answers with `404 Unknown room: telemetry`. The same rename also left the Ex 2.1
+  evidence script clicking a "Telemetry Verification" button that no longer exists.
+- **Corrected Diff:**
+  ```diff
+  - - readChatRoom({ roomId: "appeal" | "telemetry", limit ≤ 50 })
+  + - readChatRoom({ roomId: "appeal" | "henho", limit ≤ 50 })
+  - - sendSupportMessage({ roomId, messageContent ≤ 1000 }) — MUTATING (posts to chat).
+  + - sendSupportMessage({ roomId?: "appeal" | "henho" (default "appeal"), text: 1–1000 chars }) — MUTATING (posts to chat as the signed-in user, after consent).
+  ```
+  plus `scripts/verify/evidence.mjs`: room switch button `'Telemetry Verification'` → `'Hẹn Hò Nhưng Không Yêu'`.
+- **Verification:** `git grep` for the old room name across `src/`, `server/`, `public/`, `docs/` and
+  `scripts/` returns only the HW3 doc row showing the 404. `node scripts/verify/hw2.mjs discovery` checks
+  the repo llms.txt lists `"appeal" | "henho"` and `text: 1–1000` and no `"telemetry"` room
+  (`evidence/homework-2/05-telemetry-endpoint-llms-robots.png`). The production copy updates on the next deploy.
+
+### [AF-012] Regression of AF-003: HW1 rewrite of `EvidencePanel` dropped `memo`
+- **Date:** 2026-12-10
+- **Exercise:** HW1 task 3 (player/stage filters + case timeline, commit `a3bb197`); breaks Ex 0.2 Challenge B
+- **Pattern ID:** Other (not in Slide 29 Top 5)
+- **Tool / Model:** AI coding assistant (exact tool not recorded)
+- **Failure Prompt:** _(original prompt not recorded; reconstructed from the commit)_
+  > Add derived player/stage evidence filters and a sourced case timeline to the Evidence tab.
+- **AI Output (broken):** (`src/components/EvidencePanel.jsx`)
+  ```diff
+  - import { memo } from 'react';
+  + import CaseTimeline from './CaseTimeline.jsx';
+  ...
+  - function EvidencePanel() {
+  + export default function EvidencePanel() {
+  ...
+  - // memo: TabPanel re-renders on every state change (it reads activeTab); without memo the new
+  - // <EvidencePanel /> element would re-render this panel on every page/filter change.
+  - export default memo(EvidencePanel);
+  ```
+- **Root Cause:** To insert `<CaseTimeline />`, the model regenerated the whole component instead of adding
+  one line. The new version kept the doc comment ("never re-renders on data/filter/page changes") but
+  dropped the `memo` wrapper and the comment explaining why it was needed, so the AF-003 fix silently
+  disappeared. `TabPanel` reads `activeTab`, so every page or filter change re-rendered `EvidencePanel`
+  and the new `CaseTimeline` under it.
+- **Corrected Diff:**
+  ```diff
+  + import { memo } from 'react';
+  ...
+  - export default function EvidencePanel() {
+  + function EvidencePanel() {
+  ...
+  + export default memo(EvidencePanel);
+  ```
+- **Verification:** `node scripts/verify/ex0.mjs` (React Profiler, page 1 → 2): before the fix FAIL,
+  `EvidencePanel=1`; after it PASS, `App=0, ThemeToggle=0, EvidencePanel=0`
+  (`evidence/exercises/ex0.2/03-profiler-page-change.png`). `node scripts/verify/hw1.mjs filters` still PASS.

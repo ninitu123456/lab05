@@ -38,11 +38,11 @@ while the Evidence tab is opened during page load (StrictMode mount → unmount 
 |----------|----------|--------|
 | 1 request `net::ERR_ABORTED` + 1 request HTTP 200 | 2 requests: 1 `net::ERR_ABORTED`, 1 HTTP 200 | ✅ PASS |
 
-![Network report — evidence.json: one request failed with net::ERR_ABORTED, one HTTP 200](../../evidence/ex0.2-network-abort.png)
+![Network report — evidence.json: one request failed with net::ERR_ABORTED, one HTTP 200](../../evidence/exercises/ex0.2/04-network-abort.png)
 
 Evidence tab after load (1280×800):
 
-![Evidence tab at 1280×800, 3-column grid, page 1 of 3](../../evidence/ex0.2-evidence-desktop.png)
+![Evidence tab at 1280×800, 3-column grid, page 1 of 3](../../evidence/exercises/ex0.2/01-evidence-desktop.png)
 
 ## Render isolation (page 1 → 2)
 Same render-commit hook as Exercise 0.1 (`__REACT_DEVTOOLS_GLOBAL_HOOK__`, not the DevTools Profiler UI).
@@ -57,7 +57,7 @@ Fixed (AI_FAILURE_AUDIT AF-003): `TabPanel` calls `useAppState()`, so it re-rend
 including `currentPage`, and creates a new `<EvidencePanel />` element. It used to render `EvidencePanel` once
 per page change; `EvidencePanel` is now wrapped in `memo()`.
 
-![Render-commit report — page 1 to 2: App, ThemeToggle and EvidencePanel 0](../../evidence/ex0.2-profiler-page.png)
+![Render-commit report — page 1 to 2: App, ThemeToggle and EvidencePanel 0](../../evidence/exercises/ex0.2/03-profiler-page-change.png)
 
 ## Responsive (container queries)
 | Container width | Columns |
@@ -75,6 +75,6 @@ Mobile check at 375×812 (deviceScaleFactor 2):
 | No horizontal scroll (`scrollWidth <= innerWidth`) | 375 ≤ 375 | ✅ PASS |
 | Grid is 1 column (`gridTemplateColumns`) | `293px` → 1 column | ✅ PASS |
 
-![Evidence tab at 375×812, full page, single-column grid](../../evidence/ex0.2-mobile.png)
+![Evidence tab at 375×812, full page, single-column grid](../../evidence/exercises/ex0.2/02-evidence-mobile.png)
 
 _Last run: 2026-11-30, `npm run verify:evidence`._

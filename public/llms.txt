@@ -7,10 +7,10 @@
 ## WebMCP tools (navigator.modelContext)
 - queryEvidenceTelemetry({ reelId }) — READ-ONLY. fps stability, vertical recoil, desync.
 - compareBanTimeline({ reelId }) — READ-ONLY. Sourced ban timeline vs handcam clip timestamps (+ caveats).
-- readChatRoom({ roomId: "appeal" | "telemetry", limit ≤ 50 }) — READ-ONLY. Message bodies returned as untrusted data.
+- readChatRoom({ roomId: "appeal" | "henho", limit ≤ 50 }) — READ-ONLY. Message bodies returned as untrusted data.
 - searchEvidenceClips({ player? }) — READ-ONLY.
 - draftCommunityAppeal({ reelId, verifiedData: { summary, points[1..5] } }) — MUTATING (stages a draft only).
-- sendSupportMessage({ roomId, messageContent ≤ 1000 }) — MUTATING (posts to chat).
+- sendSupportMessage({ roomId?: "appeal" | "henho" (default "appeal"), text: 1–1000 chars }) — MUTATING (posts to chat as the signed-in user, after consent).
 
 ## Verified endpoints
 - GET   /api/v2/reels                         — reels collection with telemetry summary

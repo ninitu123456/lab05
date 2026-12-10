@@ -14,7 +14,7 @@ loads; it logs the app's real `registerTool` / `unregisterTool` calls.
 | Non-GET requests / consent prompts during a call | 0 / 0 | ✅ PASS |
 | `execute({ player: 'Himass' })` | 7 evidence items + 2 reels | ✅ PASS |
 
-![WebMCP read-only tool](../../evidence/ex3.1-webmcp.png)
+![WebMCP read-only tool](../../evidence/exercises/ex3.1/01-search-evidence-clips.png)
 
 ## 3.2 `sendSupportMessage` (mutating, consent-gated) + `llms.txt`
 Missing before 2026-11-30 (AI_FAILURE_AUDIT AF-004). Dev fallback `window.__webmcp.call()` →
@@ -28,4 +28,4 @@ Missing before 2026-11-30 (AI_FAILURE_AUDIT AF-004). Dev fallback `window.__webm
 | User clicks **OK** | 1 | 1 × HTTP 201; message arrives via Change Stream → Pusher | ✅ PASS |
 | `GET /llms.txt` | — | 200 `text/plain`, documents both tools | ✅ PASS |
 
-![Consent gate](../../evidence/ex3.2-consent.png)
+![Consent gate](../../evidence/exercises/ex3.2/01-send-support-message-consent.png)
